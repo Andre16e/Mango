@@ -329,9 +329,7 @@
       font-size: 0.82rem; font-weight: 700; text-align: center;
       margin-bottom: 12px;
     }
-    .vs-table {
-      display: flex; flex-direction: column; gap: 6px;
-    }
+    .vs-table { display: flex; flex-direction: column; gap: 6px; }
     .vs-row {
       display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; align-items: center;
       padding: 9px 11px; border: 1px solid var(--border); border-radius: 11px;
@@ -709,11 +707,12 @@
 <div class="modal-bg hidden" id="modalStore">
   <div class="modal">
     <h3>Agregar nuevo local</h3>
+    <p style="font-size:0.78rem;color:var(--muted);margin:-6px 0 12px;">Lo verás solo tú hasta que el administrador lo apruebe para todos.</p>
     <div class="field"><label>Nombre</label><input type="text" id="storeName" placeholder="Ej: Supermercado El Llano" /></div>
     <div class="field"><label>Dirección / Referencia</label><input type="text" id="storeAddr" placeholder="Ej: Av. Tulio Febres" /></div>
     <input type="hidden" id="storeLat" /><input type="hidden" id="storeLng" />
     <div class="row-actions">
-      <button class="btn" onclick="submitStore()">Guardar local</button>
+      <button class="btn" onclick="submitStore()">Enviar local</button>
       <button class="btn btn-outline" onclick="closeModals()">Cancelar</button>
     </div>
   </div>
@@ -825,7 +824,12 @@
     const { data: { session } } = await sb.auth.getSession();
     state.user = session?.user || null;
     updateAuthUI();
-    sb.auth.onAuthStateChange((_e, s) => { state.user = s?.user || null; updateAuthUI(); });
+    sb.auth.onAuthStateChange(async (_e, s) => {
+      state.user = s?.user || null;
+      updateAuthUI();
+      await loadAllData();
+      renderAll();
+    });
 
     await loadAllData();
     fetchLiveBCV(false);
@@ -845,7 +849,13 @@
       sb.from('prices').select('*').order('created_at', { ascending: false }),
       sb.from('settings').select('*').eq('key', 'bcv_rate').maybeSingle()
     ]);
-    if (stRes.data) state.stores = stRes.data;
+    if (stRes.data) {
+      const myId = state.user?.id || null;
+      state.stores = stRes.data.filter(s => {
+        const st = s.status || 'aprobado';
+        return st === 'aprobado' || (st === 'pendiente' && myId && s.created_by === myId);
+      });
+    }
     if (prRes.data) state.prices = prRes.data;
     if (setRes.data && !isNaN(parseFloat(setRes.data.value)) && state.rateSource === 'Supabase') {
       state.bcvRate = parseFloat(setRes.data.value);
@@ -863,11 +873,13 @@
   }
 
   function populateStoreSelects() {
-    const opts = state.stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+    const opts = state.stores.map(s => {
+      const tag = s.status === 'pendiente' ? ' (En revisión)' : '';
+      return `<option value="${s.id}">${s.name}${tag}</option>`;
+    }).join('');
     document.getElementById('currentStoreSelect').innerHTML = `<option value="all">Todos los supermercados</option>` + opts;
     document.getElementById('priceStore').innerHTML = opts || `<option value="">Primero crea un local en el Mapa</option>`;
 
-    // Selectores para comparador A vs B
     if (state.stores.length >= 2) {
       if (!state.vsStoreA || !state.stores.some(s => s.id === state.vsStoreA)) state.vsStoreA = state.stores[0].id;
       if (!state.vsStoreB || !state.stores.some(s => s.id === state.vsStoreB)) state.vsStoreB = state.stores[1].id;
@@ -886,9 +898,11 @@
   }
 
   function getLatestByProduct() {
+    const visibleStoreIds = new Set(state.stores.map(s => s.id));
     const mapP = {};
     for (const p of state.prices) {
       if (p.status === 'falso') continue;
+      if (!visibleStoreIds.has(p.store_id)) continue;
       const key = p.product_name.trim().toLowerCase();
       if (!mapP[key]) mapP[key] = { name: p.product_name.trim(), category: p.category || 'Otros', byStore: {} };
       if (!mapP[key].byStore[p.store_id]) mapP[key].byStore[p.store_id] = Number(p.price_usd);
@@ -1273,7 +1287,10 @@
           const d = calcDistanceKm(state.userCoords.lat, state.userCoords.lng, s.lat, s.lng);
           distTxt = `<br><small style="color:#2563eb;font-weight:700;">A ${fmtDist(d)} de ti</small>`;
         }
-        L.marker([s.lat, s.lng]).addTo(markersLayer).bindPopup(`<b>${s.name}</b><br>${s.address || 'Mérida'}${distTxt}`);
+        const pendingTxt = (s.status === 'pendiente')
+          ? `<br><small style="color:#b45309;font-weight:700;">En revisión (solo visible para ti)</small>`
+          : '';
+        L.marker([s.lat, s.lng]).addTo(markersLayer).bindPopup(`<b>${s.name}</b><br>${s.address || 'Mérida'}${distTxt}${pendingTxt}`);
       });
     }
     const list = state.stores.map(s => {
@@ -1282,14 +1299,19 @@
     }).sort((a, b) => (a.dist ?? 9999) - (b.dist ?? 9999));
 
     document.getElementById('storeListCard').innerHTML = list.length
-      ? list.map(s => `
-        <div class="product-row" style="cursor:pointer;" onclick="if(map){map.setView([${s.lat},${s.lng}],16);}">
-          <div class="p-info">
-            <div class="p-name">${s.name} ${s.dist != null ? `<span class="p-dist">${fmtDist(s.dist)}</span>` : ''}</div>
-            <div class="p-meta">${s.address || 'Mérida'}</div>
-          </div>
-          <span style="font-size:0.8rem;color:var(--primary);font-weight:700;">Ver →</span>
-        </div>`).join('')
+      ? list.map(s => {
+          const stBadge = (s.status === 'pendiente')
+            ? `<span class="p-badge" style="background:#fef3c7;color:#b45309;">En revisión</span>`
+            : '';
+          return `
+            <div class="product-row" style="cursor:pointer;" onclick="if(map){map.setView([${s.lat},${s.lng}],16);}">
+              <div class="p-info">
+                <div class="p-name">${s.name} ${stBadge} ${s.dist != null ? `<span class="p-dist">${fmtDist(s.dist)}</span>` : ''}</div>
+                <div class="p-meta">${s.address || 'Mérida'}</div>
+              </div>
+              <span style="font-size:0.8rem;color:var(--primary);font-weight:700;">Ver →</span>
+            </div>`;
+        }).join('')
       : `<div class="empty"><div class="empty-desc">No hay locales aún. Pulsa <b>+ Nuevo local</b> y toca el mapa.</div></div>`;
   }
 
@@ -1372,11 +1394,19 @@
     const lat = parseFloat(document.getElementById('storeLat').value);
     const lng = parseFloat(document.getElementById('storeLng').value);
     if (!name) return toast('Escribe el nombre del local');
-    const { error } = await sb.from('stores').insert({ name, address, lat, lng, created_by: state.user.id });
+    const { error } = await sb.from('stores').insert({
+      name,
+      address,
+      lat,
+      lng,
+      created_by: state.user.id,
+      status: 'pendiente'
+    });
     if (error) return toast('Error: ' + error.message);
     document.getElementById('storeName').value = '';
     document.getElementById('storeAddr').value = '';
-    toast('Local agregado'); closeModals();
+    toast('Local enviado. Lo verás localmente hasta su aprobación');
+    closeModals();
     await loadAllData(); renderAll();
   }
 
