@@ -262,11 +262,13 @@
       border: none; border-radius: 11px; padding: 9px 14px;
       font-weight: 700; font-size: 0.82rem; cursor: pointer;
       background: var(--primary); color: #fff; transition: 0.15s;
-      white-space: nowrap;
+      white-space: nowrap; text-decoration: none;
     }
     .btn:hover { filter: brightness(1.06); }
     .btn:active { transform: scale(0.97); }
     .btn-blue { background: var(--accent); }
+    .btn-dark { background: #0f172a; color: #fff; }
+    body.dark .btn-dark { background: #334155; }
     .btn-outline {
       background: var(--surface); color: var(--text);
       border: 1.5px solid var(--border);
@@ -559,6 +561,7 @@
   <div class="modal">
     <h3 id="authTitle">Iniciar sesión</h3>
     <div id="authUserInfo" class="hidden" style="margin-bottom:10px;font-size:0.88rem;padding:12px;background:var(--surface-alt);border-radius:12px;"></div>
+    <a href="./admin.html" id="btnGoAdmin" class="btn btn-dark hidden" style="width:100%;margin-bottom:10px;padding:11px;">Ir al Panel Admin →</a>
     <div id="authForm">
       <div class="field"><label>Correo electrónico</label><input type="email" id="authEmail" autocomplete="username" placeholder="tu@correo.com" /></div>
       <div class="field"><label>Contraseña (mín. 6 caracteres)</label><input type="password" id="authPass" autocomplete="current-password" placeholder="••••••" /></div>
@@ -578,6 +581,7 @@
 <div class="modal-bg hidden" id="modalPrice">
   <div class="modal">
     <h3>Reportar precio</h3>
+    <p style="font-size:0.78rem;color:var(--muted);margin:-6px 0 12px;">Tu reporte quedará pendiente de verificación por el administrador.</p>
     <div class="field"><label>Supermercado / Local</label><select id="priceStore"></select></div>
     <div class="field"><label>Producto</label><input type="text" id="priceProduct" autocomplete="off" placeholder="Ej: Harina PAN 1kg" /></div>
     <div class="field"><label>Categoría</label>
@@ -588,7 +592,7 @@
     </div>
     <div class="field"><label>Precio en USD ($)</label><input type="number" step="0.01" id="priceUsd" placeholder="1.25" /></div>
     <div class="row-actions">
-      <button class="btn" onclick="submitPrice()">Guardar precio</button>
+      <button class="btn" onclick="submitPrice()">Enviar reporte</button>
       <button class="btn btn-outline" onclick="closeModals()">Cancelar</button>
     </div>
   </div>
@@ -627,11 +631,12 @@
 <script>
   const SUPABASE_URL = 'https://xvopzxdmtsjuhjyfwdum.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_aXUFLvVrhuSuwoLf5Z11Gg_EzY5WAih';
+  const ADMIN_EMAIL = 'elvisramo1@gmail.com';
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   let state = {
     user: null,
-    bcvRate: 50.00,
+    bcvRate: 948.97,
     rateSource: 'Supabase',
     stores: [],
     prices: [],
@@ -748,9 +753,11 @@
     return (state.stores.find(s => s.id === id) || {}).name || 'Local';
   }
 
+  // Ignora reportes marcados como 'falso' por el administrador
   function getLatestByProduct() {
     const mapP = {};
     for (const p of state.prices) {
+      if (p.status === 'falso') continue;
       const key = p.product_name.trim().toLowerCase();
       if (!mapP[key]) mapP[key] = { name: p.product_name.trim(), category: p.category || 'Otros', byStore: {} };
       if (!mapP[key].byStore[p.store_id]) mapP[key].byStore[p.store_id] = Number(p.price_usd);
@@ -899,18 +906,29 @@
 
   function renderHistory() {
     const el = document.getElementById('historyList');
-    if (!state.prices.length) {
+    const visible = state.prices.filter(p => p.status !== 'falso');
+    if (!visible.length) {
       el.innerHTML = `<div class="empty"><div class="empty-title">Sin reportes aún</div></div>`;
       return;
     }
-    el.innerHTML = state.prices.slice(0, 40).map(p => `
-      <div class="product-row">
-        <div class="p-info">
-          <div class="p-name">${p.product_name}</div>
-          <div class="p-meta"><span class="p-badge">${getStoreName(p.store_id)}</span><span>${new Date(p.created_at).toLocaleString('es-VE')}</span></div>
-        </div>
-        <div class="p-price">${fmtUsd(p.price_usd)}<div class="p-bs">${fmtBs(p.price_usd)}</div></div>
-      </div>`).join('');
+    el.innerHTML = visible.slice(0, 40).map(p => {
+      const st = p.status || 'aprobado';
+      const stBadge = st === 'pendiente'
+        ? `<span class="p-badge" style="background:#fef3c7;color:#b45309;">En revisión</span>`
+        : `<span class="p-badge" style="background:var(--primary-soft);color:var(--primary);">Verificado</span>`;
+      return `
+        <div class="product-row">
+          <div class="p-info">
+            <div class="p-name">${p.product_name}</div>
+            <div class="p-meta">
+              <span class="p-badge">${getStoreName(p.store_id)}</span>
+              ${stBadge}
+              <span>${new Date(p.created_at).toLocaleString('es-VE')}</span>
+            </div>
+          </div>
+          <div class="p-price">${fmtUsd(p.price_usd)}<div class="p-bs">${fmtBs(p.price_usd)}</div></div>
+        </div>`;
+    }).join('');
   }
 
   function initMap() {
@@ -1011,10 +1029,12 @@
 
   function openAuthModal() {
     const logged = !!state.user;
+    const isAdmin = logged && state.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
     document.getElementById('authTitle').textContent = logged ? 'Tu cuenta' : 'Iniciar sesión';
     document.getElementById('authForm').classList.toggle('hidden', logged);
     document.getElementById('authUserInfo').classList.toggle('hidden', !logged);
     document.getElementById('btnLogout').classList.toggle('hidden', !logged);
+    document.getElementById('btnGoAdmin').classList.toggle('hidden', !isAdmin);
     if (logged) document.getElementById('authUserInfo').textContent = 'Conectado como: ' + state.user.email;
     document.getElementById('modalAuth').classList.remove('hidden');
   }
@@ -1048,11 +1068,18 @@
     const category = document.getElementById('priceCategory').value;
     const price_usd = parseFloat(document.getElementById('priceUsd').value);
     if (!store_id || !product_name || isNaN(price_usd)) return toast('Completa todos los campos');
-    const { error } = await sb.from('prices').insert({ store_id, product_name, category, price_usd, reported_by: state.user.id });
+    const { error } = await sb.from('prices').insert({
+      store_id,
+      product_name,
+      category,
+      price_usd,
+      reported_by: state.user.id,
+      status: 'pendiente'
+    });
     if (error) return toast('Error: ' + error.message);
     document.getElementById('priceProduct').value = '';
     document.getElementById('priceUsd').value = '';
-    toast('Precio guardado en la nube'); closeModals();
+    toast('Reporte enviado para verificación'); closeModals();
     await loadAllData(); renderAll();
   }
 
