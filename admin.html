@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Panel Admin • PrecioRuta Mérida</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #059669;
+      --primary-soft: #ecfdf5;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --accent: #2563eb;
+      --radius: 18px;
+      --shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+
+    header {
+      position: sticky; top: 0; z-index: 50;
+      background: #0f172a; color: #fff;
+      padding: 14px 16px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.2);
+    }
+    .header-inner {
+      max-width: 900px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+    .badge-admin {
+      background: #10b981; color: #052e16;
+      font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .link-btn {
+      color: #e2e8f0; text-decoration: none; font-size: 0.8rem; font-weight: 600;
+      background: rgba(255,255,255,0.1); padding: 7px 12px; border-radius: 999px;
+    }
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 14px;
+      font-weight: 700; font-size: 0.82rem; cursor: pointer;
+      background: var(--primary); color: #fff; transition: 0.15s;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn-danger { background: var(--danger); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 18px 16px; }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+    .stat-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px;
+    }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 12px; scrollbar-width: none; }
+    .chip {
+      white-space: nowrap; padding: 7px 14px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted);
+    }
+    .chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+    .row {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      margin-bottom: 10px; background: var(--surface);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .row.suspect { border-color: #fca5a5; background: #fff5f5; }
+    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .p-name { font-weight: 800; font-size: 0.96rem; }
+    .p-meta { font-size: 0.78rem; color: var(--muted); margin-top: 4px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .badge {
+      padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 700;
+      background: var(--surface-alt); color: var(--text);
+    }
+    .b-ok { background: var(--primary-soft); color: var(--primary); }
+    .b-pend { background: var(--warn-soft); color: var(--warn); }
+    .b-fake { background: var(--danger-soft); color: var(--danger); }
+    .price-box { text-align: right; flex-shrink: 0; }
+    .price-usd { font-weight: 800; font-size: 1.05rem; color: var(--primary); }
+    .price-bs { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .login-box { max-width: 380px; margin: 60px auto; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .field input {
+      width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 0.92rem; outline: none;
+    }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 999;
+      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700; box-shadow: 0 10px 26px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      PrecioRuta Mérida
+      <span class="badge-admin">Admin</span>
+    </div>
+    <div class="header-actions">
+      <a class="link-btn" href="./index.html">← Vista usuario</a>
+      <button class="btn btn-sm btn-danger hidden" id="btnLogout" onclick="doLogout()">Salir</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <!-- LOGIN -->
+  <div id="loginView" class="card login-box">
+    <h2 style="margin-bottom:6px;font-size:1.2rem;">Acceso Administrador</h2>
+    <p style="font-size:0.84rem;color:var(--muted);margin-bottom:16px;">Inicia sesión para verificar los precios reportados hoy.</p>
+    <div class="field"><label>Correo electrónico</label><input type="email" id="email" placeholder="tu@correo.com" /></div>
+    <div class="field"><label>Contraseña</label><input type="password" id="pass" placeholder="••••••" /></div>
+    <button class="btn" style="width:100%;padding:12px;" onclick="doLogin()">Entrar al panel</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="adminView" class="hidden">
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-label">Total reportes</div>
+        <div class="stat-val" id="statTotal">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pendientes por revisar</div>
+        <div class="stat-val" style="color:var(--warn);" id="statPend">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Fuera del promedio</div>
+        <div class="stat-val" style="color:var(--danger);" id="statSuspect">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tasa BCV activa</div>
+        <div class="stat-val" style="color:var(--primary);" id="statBcv">--</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <h3 style="font-size:1rem;font-weight:800;">Balance y verificación de precios</h3>
+        <button class="btn btn-outline btn-sm" onclick="loadData()">↻ Actualizar</button>
+      </div>
+      <div class="chips" id="filterChips"></div>
+      <div id="list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+  const SUPABASE_URL = 'https://xvopzxdmtsjuhjyfwdum.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_aXUFLvVrhuSuwoLf5Z11Gg_EzY5WAih';
+  // Opcional: escribe tu correo exacto para bloquear el acceso a cualquier otro usuario
+  const ADMIN_EMAIL = '';
+
+  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  let state = { user: null, stores: [], prices: [], bcv: 948.97, filter: 'pendiente' };
+
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.remove('hidden');
+    clearTimeout(window._t);
+    window._t = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+  function fmtUsd(v) { return '$' + Number(v || 0).toFixed(2); }
+  function fmtBs(v) { return 'Bs. ' + (Number(v || 0) * state.bcv).toFixed(2); }
+  function getStoreName(id) { return (state.stores.find(s => s.id === id) || {}).name || 'Local'; }
+
+  async function init() {
+    const { data: { session } } = await sb.auth.getSession();
+    checkUser(session?.user || null);
+    sb.auth.onAuthStateChange((_e, s) => checkUser(s?.user || null));
+  }
+
+  async function checkUser(user) {
+    if (user && ADMIN_EMAIL && user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
+      await sb.auth.signOut();
+      toast('Esta cuenta no tiene permisos de administrador');
+      user = null;
+    }
+    state.user = user;
+    document.getElementById('loginView').classList.toggle('hidden', !!user);
+    document.getElementById('adminView').classList.toggle('hidden', !user);
+    document.getElementById('btnLogout').classList.toggle('hidden', !user);
+    if (user) { await loadData(); renderFilters(); }
+  }
+
+  async function doLogin() {
+    const email = document.getElementById('email').value.trim();
+    const password = document.getElementById('pass').value;
+    const { error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) return toast('Error: ' + error.message);
+    toast('Bienvenido al panel admin');
+  }
+
+  async function doLogout() { await sb.auth.signOut(); }
+
+  async function loadData() {
+    const [stRes, prRes, setRes] = await Promise.all([
+      sb.from('stores').select('*'),
+      sb.from('prices').select('*').order('created_at', { ascending: false }),
+      sb.from('settings').select('*').eq('key', 'bcv_rate').maybeSingle()
+    ]);
+    if (stRes.data) state.stores = stRes.data;
+    if (prRes.data) state.prices = prRes.data;
+    if (setRes.data && !isNaN(parseFloat(setRes.data.value))) state.bcv = parseFloat(setRes.data.value);
+    render();
+  }
+
+  function renderFilters() {
+    const opts = [
+      ['pendiente', 'Pendientes'],
+      ['sospechoso', 'Fuera del promedio'],
+      ['todos', 'Todos'],
+      ['aprobado', 'Aprobados'],
+      ['falso', 'Falsos']
+    ];
+    document.getElementById('filterChips').innerHTML = opts.map(([id, label]) =>
+      `<button class="chip ${state.filter === id ? 'active' : ''}" onclick="state.filter='${id}';renderFilters();render();">${label}</button>`
+    ).join('');
+  }
+
+  function render() {
+    // Promedio por producto (excluyendo los falsos)
+    const byProduct = {};
+    state.prices.forEach(p => {
+      if (p.status === 'falso') return;
+      const k = p.product_name.trim().toLowerCase();
+      if (!byProduct[k]) byProduct[k] = [];
+      byProduct[k].push(Number(p.price_usd));
+    });
+    const avgMap = {};
+    Object.entries(byProduct).forEach(([k, arr]) => {
+      avgMap[k] = arr.reduce((a, b) => a + b, 0) / arr.length;
+    });
+
+    const enriched = state.prices.map(p => {
+      const k = p.product_name.trim().toLowerCase();
+      const avg = avgMap[k] || Number(p.price_usd);
+      const val = Number(p.price_usd);
+      const diffPct = avg > 0 ? Math.abs(val - avg) / avg : 0;
+      const isSuspect = diffPct > 0.25 && (byProduct[k]?.length || 0) > 1 && p.status !== 'falso';
+      return { ...p, avg, isSuspect };
+    });
+
+    document.getElementById('statTotal').textContent = enriched.length;
+    document.getElementById('statPend').textContent = enriched.filter(p => (p.status || 'aprobado') === 'pendiente').length;
+    document.getElementById('statSuspect').textContent = enriched.filter(p => p.isSuspect).length;
+    document.getElementById('statBcv').textContent = 'Bs. ' + state.bcv.toFixed(2);
+
+    const list = enriched.filter(p => {
+      const st = p.status || 'aprobado';
+      if (state.filter === 'todos') return true;
+      if (state.filter === 'sospechoso') return p.isSuspect;
+      return st === state.filter;
+    });
+
+    const el = document.getElementById('list');
+    if (!list.length) {
+      el.innerHTML = `<div style="text-align:center;padding:30px;color:var(--muted);font-size:0.9rem;">No hay precios en esta categoría.</div>`;
+      return;
+    }
+
+    el.innerHTML = list.map(p => {
+      const st = p.status || 'aprobado';
+      const stBadge = st === 'aprobado'
+        ? `<span class="badge b-ok">Aprobado</span>`
+        : st === 'falso'
+        ? `<span class="badge b-fake">Falso</span>`
+        : `<span class="badge b-pend">Pendiente</span>`;
+
+      return `
+        <div class="row ${p.isSuspect ? 'suspect' : ''}">
+          <div class="row-top">
+            <div>
+              <div class="p-name">${p.product_name}</div>
+              <div class="p-meta">
+                <span class="badge">${getStoreName(p.store_id)}</span>
+                ${stBadge}
+                ${p.isSuspect ? '<span class="badge b-fake">Fuera del promedio</span>' : ''}
+                <span>Promedio: <b>${fmtUsd(p.avg)}</b></span>
+              </div>
+              <div class="p-meta" style="margin-top:2px;">${new Date(p.created_at).toLocaleString('es-VE')}</div>
+            </div>
+            <div class="price-box">
+              <div class="price-usd">${fmtUsd(p.price_usd)}</div>
+              <div class="price-bs">${fmtBs(p.price_usd)}</div>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-sm" onclick="setStatus('${p.id}','aprobado')">✓ Correcto</button>
+            <button class="btn btn-sm btn-danger" onclick="setStatus('${p.id}','falso')">✕ Falso</button>
+            <button class="btn btn-sm btn-outline" onclick="setStatus('${p.id}','pendiente')">Dejar pendiente</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  async function setStatus(id, status) {
+    const { error } = await sb.from('prices').update({ status }).eq('id', id);
+    if (error) return toast('Error: ' + error.message);
+    toast(status === 'aprobado' ? 'Marcado como correcto' : status === 'falso' ? 'Marcado como falso' : 'Movido a pendientes');
+    await loadData();
+  }
+
+  init();
+</script>
+</body>
+</html>
