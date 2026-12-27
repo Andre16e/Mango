@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PrecioRuta Mérida</title>
+  <title>Mango • Tu ruta al mejor precio en Mérida</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -19,10 +19,10 @@
       --text-secondary: #475569;
       --muted: #64748b;
       --border: #e2e8f0;
-      --primary: #059669;
-      --primary-bright: #10b981;
-      --primary-soft: #ecfdf5;
-      --primary-border: #a7f3d0;
+      --primary: #ea580c;
+      --primary-bright: #f97316;
+      --primary-soft: #fff7ed;
+      --primary-border: #fed7aa;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
       --danger: #dc2626;
@@ -43,10 +43,10 @@
       --text-secondary: #cbd5e1;
       --muted: #94a3b8;
       --border: #1e293b;
-      --primary: #10b981;
-      --primary-bright: #34d399;
-      --primary-soft: rgba(16, 185, 129, 0.14);
-      --primary-border: rgba(16, 185, 129, 0.3);
+      --primary: #fb923c;
+      --primary-bright: #fdba74;
+      --primary-soft: rgba(249, 115, 22, 0.14);
+      --primary-border: rgba(249, 115, 22, 0.35);
       --accent: #60a5fa;
       --accent-soft: rgba(59, 130, 246, 0.15);
       --header-bg: rgba(11, 17, 32, 0.85);
@@ -87,14 +87,13 @@
     }
     .brand {
       display: flex; align-items: center; gap: 10px;
-      font-weight: 800; font-size: 1.05rem; letter-spacing: -0.025em;
+      font-weight: 800; font-size: 1.08rem; letter-spacing: -0.025em;
     }
-    .brand-icon {
-      width: 36px; height: 36px; border-radius: 12px;
-      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
-      color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      object-fit: contain; background: #fff; padding: 2px;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+      border: 1px solid var(--primary-border);
     }
     .brand-sub {
       display: block; font-size: 0.68rem; font-weight: 600;
@@ -182,7 +181,7 @@
     .search-box:focus {
       border-color: var(--primary-bright);
       background: var(--surface);
-      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
+      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.14);
     }
     select, input:not(.search-box) {
       width: 100%; padding: 11px 13px;
@@ -208,7 +207,7 @@
     .chip:hover { border-color: var(--primary-bright); }
     .chip.active {
       background: var(--primary); color: #fff; border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
     }
 
     /* PRODUCT ROWS */
@@ -341,9 +340,9 @@
     .fab {
       position: fixed; right: 18px; bottom: 82px; z-index: 510;
       width: 54px; height: 54px; border-radius: 18px; border: none;
-      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
       color: #fff;
-      box-shadow: 0 10px 26px rgba(5, 150, 105, 0.42);
+      box-shadow: 0 10px 26px rgba(249, 115, 22, 0.42);
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       transition: 0.15s;
     }
@@ -406,12 +405,10 @@
 <header>
   <div class="header-inner">
     <div class="brand">
-      <div class="brand-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-      </div>
+      <img src="./logo.png" alt="Logo Mango" class="brand-logo" />
       <div>
-        PrecioRuta
-        <span class="brand-sub">Mérida • Precios en vivo</span>
+        Mango
+        <span class="brand-sub">Tu ruta al mejor precio en Mérida</span>
       </div>
     </div>
     <div class="header-actions">
@@ -528,7 +525,7 @@
 
 <div class="cart-bar hidden" id="cartBar" onclick="switchTab('cart')">
   <div style="font-size:0.88rem;"><b id="cartBarCount">0</b> prod. • Mejor: <b id="cartBarTotal">$0.00</b></div>
-  <div style="font-size:0.82rem;color:#34d399;font-weight:700;" id="cartBarBs">Bs. 0.00 →</div>
+  <div style="font-size:0.82rem;color:#fdba74;font-weight:700;" id="cartBarBs">Bs. 0.00 →</div>
 </div>
 
 <button class="fab" onclick="openPriceModal()" title="Subir precio">
@@ -738,7 +735,7 @@
   }
 
   function subscribeRealtime() {
-    sb.channel('precioruta-live')
+    sb.channel('mango-live')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'prices' }, async () => { await loadAllData(); renderAll(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'stores' }, async () => { await loadAllData(); renderAll(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'settings' }, async () => { await loadAllData(); renderAll(); })
@@ -755,7 +752,6 @@
     return (state.stores.find(s => s.id === id) || {}).name || 'Local';
   }
 
-  // Ignora reportes marcados como 'falso' por el administrador
   function getLatestByProduct() {
     const mapP = {};
     for (const p of state.prices) {
@@ -791,7 +787,6 @@
     const allItems = getLatestByProduct();
     const el = document.getElementById('searchResults');
 
-    // Si no ha escrito nada, está en "Todas" y no ha pulsado "Ver todos los productos"
     if (!q && state.category === 'Todas' && !state.showAllProducts) {
       el.innerHTML = `<div class="empty" style="padding:28px 18px;">
         <div class="empty-icon-wrap">
