@@ -25,6 +25,8 @@
       --primary-border: #fed7aa;
       --accent: #2563eb;
       --accent-soft: #eff6ff;
+      --success: #059669;
+      --success-soft: #ecfdf5;
       --danger: #dc2626;
       --header-bg: rgba(255, 255, 255, 0.85);
       --nav-bg: rgba(255, 255, 255, 0.9);
@@ -49,6 +51,8 @@
       --primary-border: rgba(249, 115, 22, 0.35);
       --accent: #60a5fa;
       --accent-soft: rgba(59, 130, 246, 0.15);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.14);
       --header-bg: rgba(11, 17, 32, 0.85);
       --nav-bg: rgba(17, 24, 39, 0.92);
       --shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.5);
@@ -212,6 +216,17 @@
 
     /* PRODUCT ROWS */
     .product-list { display: flex; flex-direction: column; gap: 8px; }
+    .product-card {
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--surface);
+      overflow: hidden;
+      transition: 0.15s;
+    }
+    .product-card:hover {
+      border-color: var(--primary-border);
+      box-shadow: var(--shadow-sm);
+    }
     .product-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 13px 14px;
@@ -220,10 +235,9 @@
       background: var(--surface);
       transition: 0.15s;
     }
-    .product-row:hover {
-      border-color: var(--primary-border);
-      transform: translateY(-1px);
-      box-shadow: var(--shadow-sm);
+    .product-card .product-row {
+      border: none;
+      border-radius: 0;
     }
     .product-row.best-deal {
       border-color: var(--primary-border);
@@ -248,12 +262,87 @@
       background: var(--accent-soft); color: var(--accent);
       padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.7rem;
     }
+    .p-toggle {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 0.7rem; font-weight: 700; cursor: pointer;
+    }
     .p-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
     .p-price {
       font-weight: 800; color: var(--primary); font-size: 1.02rem;
       text-align: right; line-height: 1.15; letter-spacing: -0.02em;
     }
     .p-bs { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+
+    /* DESPLEGABLE DE PRECIOS POR SUPERMERCADO */
+    .p-stores-drawer {
+      border-top: 1px dashed var(--border);
+      background: var(--surface-alt);
+      padding: 8px 14px 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .p-store-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 10px; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .p-store-item.cheapest {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+    .p-store-name { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .p-store-price { font-weight: 800; color: var(--primary); text-align: right; white-space: nowrap; }
+    .p-store-price small { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+
+    /* COMPARADOR A vs B */
+    .vs-selectors {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center;
+      margin-bottom: 14px;
+    }
+    .vs-badge {
+      font-size: 0.75rem; font-weight: 800; color: var(--primary);
+      background: var(--primary-soft); border: 1px solid var(--primary-border);
+      padding: 6px 9px; border-radius: 999px;
+    }
+    .vs-summary {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
+    }
+    .vs-box {
+      border: 1.5px solid var(--border); border-radius: 14px; padding: 12px;
+      background: var(--surface-alt); text-align: center;
+    }
+    .vs-box.winner {
+      border-color: var(--primary-bright);
+      background: var(--primary-soft);
+    }
+    .vs-box-name { font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .vs-box-total { font-size: 1.25rem; font-weight: 800; color: var(--primary); letter-spacing: -0.02em; }
+    .vs-box-bs { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .vs-box-meta { font-size: 0.72rem; color: var(--text-secondary); margin-top: 6px; font-weight: 600; }
+    .vs-diff-banner {
+      background: var(--success-soft); color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 12px; padding: 10px 12px;
+      font-size: 0.82rem; font-weight: 700; text-align: center;
+      margin-bottom: 12px;
+    }
+    .vs-table {
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .vs-row {
+      display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; align-items: center;
+      padding: 9px 11px; border: 1px solid var(--border); border-radius: 11px;
+      font-size: 0.78rem; background: var(--surface);
+    }
+    .vs-row-head {
+      background: var(--surface-alt); font-weight: 800; color: var(--muted);
+      font-size: 0.72rem;
+    }
+    .vs-cell-win { color: var(--success); font-weight: 800; }
+    .vs-cell-miss { color: var(--muted); font-style: italic; }
 
     /* BUTTONS */
     .btn {
@@ -397,6 +486,8 @@
     @media (max-width: 520px) {
       .brand-sub { display: none; }
       .store-bar { flex-direction: column; align-items: stretch; gap: 8px; }
+      .vs-selectors { grid-template-columns: 1fr; }
+      .vs-badge { text-align: center; justify-self: center; }
     }
   </style>
 </head>
@@ -471,11 +562,30 @@
       <div id="cartItems"></div>
     </div>
 
+    <!-- COMPARADOR CARA A CARA (A vs B) -->
+    <div class="card hidden" id="cartVsCard">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+            Comparar 2 supermercados
+          </div>
+          <div class="card-subtitle">Elige dos locales para ver dónde te sale mejor tu mercado completo</div>
+        </div>
+      </div>
+      <div class="vs-selectors">
+        <select id="vsStoreA" onchange="state.vsStoreA=this.value;renderCartVs();"></select>
+        <span class="vs-badge">VS</span>
+        <select id="vsStoreB" onchange="state.vsStoreB=this.value;renderCartVs();"></select>
+      </div>
+      <div id="cartVsContent"></div>
+    </div>
+
     <div class="card hidden" id="cartCompCard">
       <div class="card-header">
         <div class="card-title">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          Comparativa por supermercado
+          Ranking general por supermercado
         </div>
       </div>
       <div id="cartComparison" class="product-list"></div>
@@ -641,6 +751,9 @@
     category: 'Todas',
     showAllProducts: false,
     visibleLimit: 12,
+    expandedProducts: {},
+    vsStoreA: '',
+    vsStoreB: '',
     addingStore: false,
     userCoords: null
   };
@@ -673,6 +786,13 @@
   function fmtDist(km) {
     if (km == null || isNaN(km)) return '';
     return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
+  }
+
+  function getStoreDist(storeId) {
+    if (!state.userCoords) return null;
+    const s = state.stores.find(x => x.id === storeId);
+    if (!s || s.lat == null || s.lng == null) return null;
+    return calcDistanceKm(state.userCoords.lat, state.userCoords.lng, s.lat, s.lng);
   }
 
   async function fetchLiveBCV(showFeedback = false) {
@@ -746,6 +866,19 @@
     const opts = state.stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
     document.getElementById('currentStoreSelect').innerHTML = `<option value="all">Todos los supermercados</option>` + opts;
     document.getElementById('priceStore').innerHTML = opts || `<option value="">Primero crea un local en el Mapa</option>`;
+
+    // Selectores para comparador A vs B
+    if (state.stores.length >= 2) {
+      if (!state.vsStoreA || !state.stores.some(s => s.id === state.vsStoreA)) state.vsStoreA = state.stores[0].id;
+      if (!state.vsStoreB || !state.stores.some(s => s.id === state.vsStoreB)) state.vsStoreB = state.stores[1].id;
+    } else if (state.stores.length === 1) {
+      state.vsStoreA = state.stores[0].id;
+      state.vsStoreB = state.stores[0].id;
+    }
+    const selA = document.getElementById('vsStoreA');
+    const selB = document.getElementById('vsStoreB');
+    if (selA) { selA.innerHTML = opts; selA.value = state.vsStoreA; }
+    if (selB) { selB.innerHTML = opts; selB.value = state.vsStoreB; }
   }
 
   function getStoreName(id) {
@@ -761,6 +894,11 @@
       if (!mapP[key].byStore[p.store_id]) mapP[key].byStore[p.store_id] = Number(p.price_usd);
     }
     return Object.values(mapP);
+  }
+
+  function toggleProductDrawer(key) {
+    state.expandedProducts[key] = !state.expandedProducts[key];
+    renderSearch();
   }
 
   function renderChips() {
@@ -818,29 +956,57 @@
     const remaining = items.length - shown.length;
 
     let html = shown.map(item => {
-      const entries = Object.entries(item.byStore);
-      let bestStore = null, bestPrice = Infinity;
-      entries.forEach(([sid, val]) => { if (val < bestPrice) { bestPrice = val; bestStore = sid; } });
+      const entries = Object.entries(item.byStore).sort((a, b) => a[1] - b[1]);
+      const bestStore = entries[0]?.[0];
+      const bestPrice = entries[0]?.[1] ?? 0;
 
       const displayPrice = (selStore !== 'all' && item.byStore[selStore] != null) ? item.byStore[selStore] : bestPrice;
       const displayLabel = (selStore !== 'all' && item.byStore[selStore] != null)
         ? getStoreName(selStore)
-        : `Mejor precio: ${getStoreName(bestStore)}`;
+        : `Mejor: ${getStoreName(bestStore)}`;
       const key = item.name.toLowerCase();
+      const safeKey = key.replace(/'/g, "\\'");
       const qty = state.cart[key] || 0;
+      const isExpanded = !!state.expandedProducts[key];
+
+      const drawerHtml = (entries.length > 0 && isExpanded)
+        ? `<div class="p-stores-drawer">
+            ${entries.map(([sid, val], idx) => {
+              const dist = getStoreDist(sid);
+              return `
+                <div class="p-store-item ${idx === 0 ? 'cheapest' : ''}">
+                  <div class="p-store-name">
+                    ${getStoreName(sid)}
+                    ${idx === 0 ? `<span class="p-badge" style="background:var(--primary);color:#fff;">Más barato</span>` : ''}
+                    ${dist != null ? `<span class="p-dist">${fmtDist(dist)}</span>` : ''}
+                  </div>
+                  <div class="p-store-price">${fmtUsd(val)}<small>${fmtBs(val)}</small></div>
+                </div>`;
+            }).join('')}
+          </div>`
+        : '';
 
       return `
-        <div class="product-row">
-          <div class="p-info">
-            <div class="p-name">${item.name}</div>
-            <div class="p-meta"><span class="p-badge">${item.category}</span><span>${displayLabel}</span></div>
+        <div class="product-card">
+          <div class="product-row">
+            <div class="p-info" style="cursor:pointer;" onclick="toggleProductDrawer('${safeKey}')">
+              <div class="p-name">${item.name}</div>
+              <div class="p-meta">
+                <span class="p-badge">${item.category}</span>
+                <span>${displayLabel}</span>
+                <button type="button" class="p-toggle" onclick="event.stopPropagation();toggleProductDrawer('${safeKey}')">
+                  ${entries.length > 1 ? `${entries.length} precios ${isExpanded ? '▲' : '▼'}` : `Ver local ${isExpanded ? '▲' : '▼'}`}
+                </button>
+              </div>
+            </div>
+            <div class="p-right">
+              <div class="p-price">${fmtUsd(displayPrice)}<div class="p-bs">${fmtBs(displayPrice)}</div></div>
+              ${qty > 0
+                ? `<div class="qty-ctrl"><button onclick="chgCart('${safeKey}',-1)">−</button><b>${qty}</b><button onclick="chgCart('${safeKey}',1)">+</button></div>`
+                : `<button class="btn btn-sm" onclick="chgCart('${safeKey}',1)">+ Agregar</button>`}
+            </div>
           </div>
-          <div class="p-right">
-            <div class="p-price">${fmtUsd(displayPrice)}<div class="p-bs">${fmtBs(displayPrice)}</div></div>
-            ${qty > 0
-              ? `<div class="qty-ctrl"><button onclick="chgCart('${key.replace(/'/g,"\\'")}',-1)">−</button><b>${qty}</b><button onclick="chgCart('${key.replace(/'/g,"\\'")}',1)">+</button></div>`
-              : `<button class="btn btn-sm" onclick="chgCart('${key.replace(/'/g,"\\'")}',1)">+ Agregar</button>`}
-          </div>
+          ${drawerHtml}
         </div>`;
     }).join('');
 
@@ -881,6 +1047,86 @@
     bar.classList.remove('hidden');
   }
 
+  function renderCartVs() {
+    const keys = Object.keys(state.cart);
+    const card = document.getElementById('cartVsCard');
+    const out = document.getElementById('cartVsContent');
+    if (!keys.length || state.stores.length < 2) {
+      card.classList.add('hidden');
+      return;
+    }
+    card.classList.remove('hidden');
+
+    const idA = state.vsStoreA;
+    const idB = state.vsStoreB;
+    const nameA = getStoreName(idA);
+    const nameB = getStoreName(idB);
+    const products = getLatestByProduct();
+
+    let totalA = 0, foundA = 0, totalB = 0, foundB = 0;
+    const rows = keys.map(k => {
+      const p = products.find(x => x.name.toLowerCase() === k);
+      const qty = state.cart[k];
+      const name = p ? p.name : k;
+      const priceA = (p && p.byStore[idA] != null) ? p.byStore[idA] * qty : null;
+      const priceB = (p && p.byStore[idB] != null) ? p.byStore[idB] * qty : null;
+      if (priceA != null) { totalA += priceA; foundA++; }
+      if (priceB != null) { totalB += priceB; foundB++; }
+      return { name, qty, priceA, priceB };
+    });
+
+    const aWins = (foundA > 0 && foundB > 0 && totalA < totalB) || (foundA > foundB && totalA === 0);
+    const bWins = (foundA > 0 && foundB > 0 && totalB < totalA) || (foundB > foundA && totalB === 0);
+
+    let diffBanner = '';
+    if (idA === idB) {
+      diffBanner = `<div class="vs-diff-banner" style="background:var(--surface-alt);color:var(--muted);border-color:var(--border);">Selecciona dos supermercados distintos para comparar.</div>`;
+    } else if (foundA > 0 && foundB > 0) {
+      const diff = Math.abs(totalA - totalB);
+      if (diff < 0.01) {
+        diffBanner = `<div class="vs-diff-banner">Empate exacto entre ambos locales.</div>`;
+      } else {
+        const winnerName = totalA < totalB ? nameA : nameB;
+        diffBanner = `<div class="vs-diff-banner">Ahorras <b>${fmtUsd(diff)}</b> (${fmtBs(diff)}) comprando en <b>${winnerName}</b></div>`;
+      }
+    }
+
+    out.innerHTML = `
+      <div class="vs-summary">
+        <div class="vs-box ${aWins && idA !== idB ? 'winner' : ''}">
+          <div class="vs-box-name">${nameA}</div>
+          <div class="vs-box-total">${fmtUsd(totalA)}</div>
+          <div class="vs-box-bs">${fmtBs(totalA)}</div>
+          <div class="vs-box-meta">${foundA} de ${keys.length} prod.</div>
+        </div>
+        <div class="vs-box ${bWins && idA !== idB ? 'winner' : ''}">
+          <div class="vs-box-name">${nameB}</div>
+          <div class="vs-box-total">${fmtUsd(totalB)}</div>
+          <div class="vs-box-bs">${fmtBs(totalB)}</div>
+          <div class="vs-box-meta">${foundB} de ${keys.length} prod.</div>
+        </div>
+      </div>
+      ${diffBanner}
+      <div class="vs-table">
+        <div class="vs-row vs-row-head">
+          <div>Producto</div>
+          <div>${nameA}</div>
+          <div>${nameB}</div>
+        </div>
+        ${rows.map(r => {
+          const aBetter = r.priceA != null && (r.priceB == null || r.priceA < r.priceB);
+          const bBetter = r.priceB != null && (r.priceA == null || r.priceB < r.priceA);
+          return `
+            <div class="vs-row">
+              <div><b>${r.name}</b> <span style="color:var(--muted);">×${r.qty}</span></div>
+              <div class="${r.priceA == null ? 'vs-cell-miss' : (aBetter ? 'vs-cell-win' : '')}">${r.priceA != null ? fmtUsd(r.priceA) : 'Sin dato'}</div>
+              <div class="${r.priceB == null ? 'vs-cell-miss' : (bBetter ? 'vs-cell-win' : '')}">${r.priceB != null ? fmtUsd(r.priceB) : 'Sin dato'}</div>
+            </div>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
   function renderCart() {
     const keys = Object.keys(state.cart);
     const products = getLatestByProduct();
@@ -891,13 +1137,14 @@
 
     if (!keys.length) {
       compCard.classList.add('hidden');
+      document.getElementById('cartVsCard').classList.add('hidden');
       clearBtn.classList.add('hidden');
       itemsEl.innerHTML = `<div class="empty">
         <div class="empty-icon-wrap">
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
         </div>
         <div class="empty-title">Tu carrito está vacío</div>
-        <div class="empty-desc">Agrega productos desde Inicio para descubrir en qué supermercado te sale más barato.</div>
+        <div class="empty-desc">Agrega productos desde Inicio para comparar supermercados lado a lado.</div>
         <button class="btn" style="margin-top:6px;" onclick="switchTab('search')">Buscar productos</button>
       </div>`;
       return;
@@ -916,6 +1163,8 @@
         <div class="qty-ctrl"><button onclick="chgCart('${k.replace(/'/g,"\\'")}',-1)">−</button><b>${qty}</b><button onclick="chgCart('${k.replace(/'/g,"\\'")}',1)">+</button></div>
       </div>`;
     }).join('') + `</div>`;
+
+    renderCartVs();
 
     const storeTotals = state.stores.map(s => {
       let total = 0, found = 0;
@@ -1004,7 +1253,7 @@
           if (centerMap) map.setView([lat, lng], 15);
         }
         if (status) status.textContent = 'Ubicación activa • GPS conectado';
-        renderMapMarkers();
+        renderAll();
         if (centerMap) toast('Ubicación encontrada');
       },
       () => {
