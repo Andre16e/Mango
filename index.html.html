@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <title>PrecioRuta Mérida — Buscador y Comparador de Precios</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS & JS (OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overscroll-behavior-y: none;
+    }
+    #map { width: 100%; height: 100%; z-index: 1; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-pin {
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 9999px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      border: 2.5px solid #ffffff;
+      color: #ffffff; font-weight: 700; font-size: 11px;
+      transition: transform 0.15s ease;
+    }
+    .custom-pin:active { transform: scale(1.15); }
+    .user-pulse {
+      width: 18px; height: 18px;
+      background: #2563eb; border: 3px solid #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.25);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       CABECERA FIJA (Logo + Tasa BCV editable)
+       ========================================================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 sm:px-4 py-2.5 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v8m-2-6.5c0-1 1-1.5 2-1.5s2 .5 2 1.5-1 1.5-2 1.5-2 .5-2 1.5 1 1.5 2 1.5 2-.5 2-1.5"/>
+        </svg>
+      </div>
+      <div class="truncate">
+        <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight truncate">PrecioRuta Mérida</h1>
+        <p class="text-[11px] text-slate-500 leading-tight truncate">Busca, compara y arma tu carrito</p>
+      </div>
+    </div>
+
+    <button id="btn-bcv" class="flex items-center gap-1.5 bg-brand-50 hover:bg-brand-100 active:scale-95 text-brand-700 border border-brand-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold transition shrink-0">
+      <span class="w-1.5 h-1.5 rounded-full bg-brand-600"></span>
+      <span>BCV: <strong id="bcv-display">Bs. 52.50</strong></span>
+      <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 13l6.586-6.586a2 2 0 1 1 2.828 2.828L11.828 15.828a2 2 0 0 1-1.414.586H8v-2.414a2 2 0 0 1 .586-1.414z"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- =========================================================
+       CONTENIDO PRINCIPAL (4 Pestañas)
+       ========================================================= -->
+  <main class="flex-1 relative pb-36">
+
+    <!-- -------------------------------------------------------
+         PESTAÑA 1: INICIO (MOTOR DE BÚSQUEDA DE PRODUCTOS)
+         ------------------------------------------------------- -->
+    <section id="tab-home" class="tab-panel active max-w-2xl mx-auto px-3 sm:px-4 pt-3 space-y-3.5">
+
+      <!-- Selector rápido de supermercado actual -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <label for="current-store-select" class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"/>
+              <circle cx="12" cy="11" r="3"/>
+            </svg>
+            ¿En qué supermercado estás ahora?
+          </label>
+          <span id="current-store-badge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">Comparando</span>
+        </div>
+        <select id="current-store-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500">
+          <!-- Opciones generadas por JS -->
+        </select>
+      </div>
+
+      <!-- Motor de búsqueda protagonista -->
+      <div class="bg-gradient-to-br from-brand-600 to-brand-700 rounded-3xl p-4 shadow-md text-white space-y-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold leading-tight">¿Qué producto buscas hoy?</h2>
+          <p class="text-xs text-brand-100 mt-0.5">Agrégalo a tu carrito para ver dónde te sale más barato</p>
+        </div>
+
+        <div class="relative">
+          <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input id="home-search" type="search" autocomplete="off"
+            placeholder="Buscar Harina PAN, Arroz, Aceite, Huevos..."
+            class="w-full bg-white text-slate-900 placeholder-slate-400 rounded-2xl pl-11 pr-10 py-3 text-sm font-medium shadow-sm focus:outline-none focus:ring-4 focus:ring-white/30" />
+          <button id="btn-clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-600 hover:bg-slate-300 flex items-center justify-center text-xs font-bold">✕</button>
+        </div>
+
+        <!-- Sugerencias rápidas con un toque -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5" id="quick-suggestions">
+          <!-- Generado por JS -->
+        </div>
+      </div>
+
+      <!-- Filtros de categoría -->
+      <div id="home-category-chips" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <!-- Generado por JS -->
+      </div>
+
+      <!-- Encabezado de resultados -->
+      <div class="flex items-center justify-between px-0.5">
+        <span id="home-results-title" class="text-xs font-bold text-slate-700 uppercase tracking-wide">Productos populares</span>
+        <span id="home-results-count" class="text-xs font-medium text-slate-500">0 resultados</span>
+      </div>
+
+      <!-- Lista de productos buscados -->
+      <div id="home-results" class="space-y-2.5">
+        <!-- Generado por JS -->
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         PESTAÑA 2: CARRITO INTELIGENTE + COMPARATIVA TOTAL
+         ------------------------------------------------------- -->
+    <section id="tab-cart" class="tab-panel max-w-2xl mx-auto px-3 sm:px-4 pt-3 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Mi Carrito</h2>
+          <p class="text-xs text-slate-500">Comparamos tu lista completa en cada supermercado</p>
+        </div>
+        <button id="btn-clear-cart" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl px-3 py-1.5 transition">
+          Vaciar
+        </button>
+      </div>
+
+      <!-- Estado vacío -->
+      <div id="cart-empty" class="bg-white rounded-3xl border border-slate-200 p-8 text-center space-y-3">
+        <div class="w-14 h-14 rounded-2xl bg-brand-50 text-brand-600 mx-auto flex items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-slate-900 text-sm">Tu carrito está vacío</h3>
+        <p class="text-xs text-slate-500 max-w-xs mx-auto">Ve al buscador de Inicio y agrega los productos que quieres comprar para ver en qué supermercado de Mérida te sale más económico.</p>
+        <button id="btn-go-search" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+          Buscar productos
+        </button>
+      </div>
+
+      <!-- Contenido del carrito (visible cuando hay ítems) -->
+      <div id="cart-content" class="hidden space-y-3.5">
+        <!-- Tarjeta de ahorro máximo (comprando mixto) -->
+        <div id="cart-max-savings" class="bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-sm">
+          <!-- Generado por JS -->
+        </div>
+
+        <!-- Comparativa automática por supermercado -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide px-0.5">Comparativa por supermercado</h3>
+          <div id="cart-store-ranking" class="space-y-2">
+            <!-- Generado por JS -->
+          </div>
+        </div>
+
+        <!-- Lista de artículos en el carrito -->
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wide px-0.5">Productos en tu carrito</h3>
+          <div id="cart-items-list" class="space-y-2">
+            <!-- Generado por JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         PESTAÑA 3: MAPA INTERACTIVO (Leaflet + OSM)
+         ------------------------------------------------------- -->
+    <section id="tab-map" class="tab-panel relative w-full" style="height: calc(100vh - 122px); min-height: 460px;">
+      <div id="map"></div>
+
+      <!-- Controles flotantes del mapa -->
+      <div class="absolute top-3 left-3 right-3 z-[400] flex items-center justify-between gap-2 pointer-events-none">
+        <div id="map-mode-banner" class="hidden pointer-events-auto bg-amber-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-md flex items-center gap-2">
+          <span>Toca el mapa para agregar el nuevo local</span>
+          <button id="btn-cancel-add-store" class="bg-white/20 hover:bg-white/30 rounded-lg px-2 py-0.5 text-[11px]">Cancelar</button>
+        </div>
+        <div class="ml-auto flex flex-col gap-2 pointer-events-auto">
+          <button id="btn-locate" title="Mi ubicación" class="w-10 h-10 bg-white text-slate-700 hover:text-brand-600 rounded-xl shadow-md border border-slate-200 flex items-center justify-center active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3"/><path stroke-linecap="round" d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
+            </svg>
+          </button>
+          <button id="btn-add-store-mode" title="Agregar local en el mapa" class="w-10 h-10 bg-white text-slate-700 hover:text-brand-600 rounded-xl shadow-md border border-slate-200 flex items-center justify-center active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta inferior flotante de local seleccionado -->
+      <div id="map-store-card" class="hidden absolute bottom-3 left-3 right-3 z-[400] bg-white rounded-2xl shadow-xl border border-slate-200 p-3.5 max-w-md mx-auto">
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h3 id="msc-name" class="font-bold text-slate-900 text-sm truncate">Local</h3>
+              <span id="msc-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 shrink-0">Económico</span>
+            </div>
+            <p id="msc-meta" class="text-xs text-slate-500 mt-0.5">0.5 km • 4 precios</p>
+          </div>
+          <button id="msc-close" class="p-1 text-slate-400 hover:text-slate-600 rounded-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <button id="msc-view-prices" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">Ver precios</button>
+          <button id="msc-add-price" class="py-2 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">+ Subir precio</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------
+         PESTAÑA 4: HISTORIAL, LOCALES Y RESPALDO JSON
+         ------------------------------------------------------- -->
+    <section id="tab-history" class="tab-panel max-w-2xl mx-auto px-3 sm:px-4 pt-3 space-y-4">
+      <!-- Gráfica de evolución de precios -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Evolución de precios</h2>
+            <p class="text-xs text-slate-500">Tendencia histórica por producto</p>
+          </div>
+          <select id="chart-product-select" class="bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-brand-500/40"></select>
+        </div>
+        <div id="price-chart" class="w-full h-44 flex items-center justify-center bg-slate-50 rounded-xl border border-slate-100 p-2"></div>
+      </div>
+
+      <!-- Clasificación de locales -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Locales en Mérida</h3>
+          <button id="btn-new-store-list" class="text-xs font-semibold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 rounded-xl px-2.5 py-1 transition">+ Nuevo local</button>
+        </div>
+        <div id="stores-ranking-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Últimos cambios -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+        <h3 class="text-sm font-bold text-slate-900 mb-2">Historial reciente</h3>
+        <div id="history-list" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Respaldo JSON -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">Copia de seguridad y datos</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="btn-export-json" class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+            Exportar JSON
+          </button>
+          <label class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/></svg>
+            Importar JSON
+            <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+        <button id="btn-reset-data" class="w-full py-2 px-3 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+          Restablecer datos de ejemplo
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       BARRA FLOTANTE DE RESUMEN DEL CARRITO
+       ========================================================= -->
+  <div id="cart-floating-bar" class="hidden fixed bottom-[68px] left-3 right-3 z-30 max-w-2xl mx-auto">
+    <div class="bg-slate-900 text-white rounded-2xl shadow-xl border border-slate-700 px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="cfb-count" class="w-7 h-7 rounded-xl bg-brand-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0">0</span>
+        <div class="min-w-0">
+          <div class="text-xs font-bold leading-tight truncate">Total más barato: <span id="cfb-usd" class="text-brand-400">$0.00</span></div>
+          <div id="cfb-bs" class="text-[11px] text-slate-300 leading-tight">Bs. 0.00</div>
+        </div>
+      </div>
+      <button id="btn-open-cart-bar" class="bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shrink-0 transition">
+        Ver comparación
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       BOTÓN FLOTANTE "+" (Subir Precio)
+       ========================================================= -->
+  <button id="fab-add-price" aria-label="Subir precio" title="Reportar nuevo precio"
+    class="fixed bottom-[132px] right-4 z-40 w-12 h-12 rounded-2xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white shadow-lg shadow-brand-600/30 flex items-center justify-center transition">
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/>
+    </svg>
+  </button>
+
+  <!-- =========================================================
+       NAVEGACIÓN INFERIOR FIJA (4 pestañas)
+       ========================================================= -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 shadow-[0_-2px_10px_rgba(15,23,42,0.05)]">
+    <div class="max-w-2xl mx-auto grid grid-cols-4 gap-1">
+      <button data-tab="tab-home" class="nav-btn active flex flex-col items-center justify-center py-1 rounded-xl text-brand-600 font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+        </svg>
+        <span class="text-[11px] mt-0.5">Buscar</span>
+      </button>
+      <button data-tab="tab-cart" class="nav-btn relative flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-700 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+        </svg>
+        <span id="nav-cart-badge" class="hidden absolute top-0 right-4 min-w-[16px] h-4 px-1 rounded-full bg-brand-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+        <span class="text-[11px] mt-0.5">Carrito</span>
+      </button>
+      <button data-tab="tab-map" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-700 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l5.447 2.724A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+        </svg>
+        <span class="text-[11px] mt-0.5">Mapa</span>
+      </button>
+      <button data-tab="tab-history" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 hover:text-slate-700 font-medium transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span class="text-[11px] mt-0.5">Historial</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       MODALES (Sin alert/confirm)
+       ========================================================= -->
+
+  <!-- Modal: Subir Precio -->
+  <div id="modal-add-price" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-slate-900">Reportar nuevo precio</h3>
+        <button data-close="modal-add-price" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-add-price" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Local / Supermercado</label>
+          <select id="ap-store" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Producto</label>
+          <input id="ap-product" list="products-datalist" required placeholder="Ej. Harina PAN 1kg" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+          <datalist id="products-datalist"></datalist>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Categoría</label>
+            <select id="ap-category" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40">
+              <option value="Víveres">Víveres</option>
+              <option value="Proteínas">Proteínas</option>
+              <option value="Lácteos y Huevos">Lácteos y Huevos</option>
+              <option value="Bebidas">Bebidas</option>
+              <option value="Limpieza">Limpieza</option>
+              <option value="Cuidado Personal">Cuidado Personal</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Precio en USD ($)</label>
+            <input id="ap-price" type="number" step="0.01" min="0.01" required placeholder="1.25" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+          </div>
+        </div>
+        <div class="bg-brand-50 border border-brand-200 rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+          <span class="text-brand-800 font-medium">Equivalente en Bolívares:</span>
+          <strong id="ap-bs-preview" class="text-brand-700 text-sm">Bs. 0.00</strong>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition">
+          Guardar precio
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Agregar Local -->
+  <div id="modal-add-store" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-slate-900">Agregar nuevo local</h3>
+        <button data-close="modal-add-store" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form id="form-add-store" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del local</label>
+          <input id="as-name" required placeholder="Ej. Abasto El Parque" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Referencia / Zona</label>
+          <input id="as-address" placeholder="Ej. Av. Las Américas, Mérida" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs text-slate-500">
+          <div>Lat: <input id="as-lat" type="number" step="any" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 mt-0.5"/></div>
+          <div>Lng: <input id="as-lng" type="number" step="any" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 text-slate-700 mt-0.5"/></div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm transition">
+          Crear local
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Detalle Comparativa de Producto / Local -->
+  <div id="modal-detail" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <h3 id="md-title" class="text-base font-extrabold text-slate-900">Detalle</h3>
+          <p id="md-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button data-close="modal-detail" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-xl">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="md-body" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Editar Tasa BCV -->
+  <div id="modal-bcv" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-5">
+      <h3 class="text-base font-extrabold text-slate-900 mb-1">Tasa BCV del día</h3>
+      <p class="text-xs text-slate-500 mb-3">Todos los precios en Bs. se recalculan al instante.</p>
+      <input id="bcv-input" type="number" step="0.01" min="0.1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-base font-bold text-slate-900 mb-3 focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+      <div class="grid grid-cols-2 gap-2">
+        <button data-close="modal-bcv" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">Cancelar</button>
+        <button id="btn-save-bcv" class="py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-lg whitespace-nowrap"></div>
+
+  <!-- =========================================================
+       LÓGICA DE LA APLICACIÓN (JavaScript)
+       ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'precioruta_merida_v2';
+    const DEFAULT_CENTER = { lat: 8.5983, lng: -71.1449 };
+    const CATEGORIES = ['Todos', 'Víveres', 'Proteínas', 'Lácteos y Huevos', 'Bebidas', 'Limpieza', 'Cuidado Personal'];
+    const QUICK_SUGGESTIONS = ['Harina PAN', 'Arroz', 'Aceite', 'Huevos', 'Pollo', 'Café', 'Azúcar', 'Pasta'];
+
+    let state = null;
+    let userLocation = { ...DEFAULT_CENTER };
+    let activeCategory = 'Todos';
+    let addStoreMode = false;
+    let mapSelectedStoreId = null;
+
+    let map = null;
+    let markersLayer = null;
+    let userMarker = null;
+
+    // ---------------------------------------------------------
+    // 1. DATOS DE EJEMPLO (MÉRIDA, VENEZUELA)
+    // ---------------------------------------------------------
+    function getSeedData() {
+      const daysAgo = (d) => new Date(Date.now() - d * 86400000).toISOString();
+      return {
+        bcvRate: 52.50,
+        currentStoreId: 'all', // 'all' = Comparar todos
+        cart: {}, // { "Harina PAN 1kg": 2, "Arroz Blanco 1kg": 1 }
+        stores: [
+          { id: 's1', name: 'Garzón Hipermercado', address: 'Av. Las Américas, Mérida', lat: 8.5848, lng: -71.1610 },
+          { id: 's2', name: 'Central Madeirense', address: 'C.C. Plaza Mayor, Av. Lora', lat: 8.5912, lng: -71.1495 },
+          { id: 's3', name: 'Farmatodo Las Américas', address: 'Av. Las Américas, C.C. Yuan Lin', lat: 8.5815, lng: -71.1630 },
+          { id: 's4', name: 'Automercado El Llanito', address: 'Av. 2 Lora, Sector El Llano', lat: 8.5945, lng: -71.1462 },
+          { id: 's5', name: 'Abasto Los Andes', address: 'Av. Andrés Bello, Mérida', lat: 8.5880, lng: -71.1570 },
+          { id: 's6', name: 'Supermercado La Hoyada', address: 'Av. Universidad, Hoyada de Milla', lat: 8.6062, lng: -71.1375 }
+        ],
+        prices: [
+          // Harina PAN 1kg
+          { id: 'p1', storeId: 's1', product: 'Harina PAN 1kg', category: 'Víveres', priceUsd: 1.09, date: daysAgo(0) },
+          { id: 'p2', storeId: 's2', product: 'Harina PAN 1kg', category: 'Víveres', priceUsd: 1.15, date: daysAgo(1) },
+          { id: 'p3', storeId: 's3', product: 'Harina PAN 1kg', category: 'Víveres', priceUsd: 1.25, date: daysAgo(0) },
+          { id: 'p4', storeId: 's4', product: 'Harina PAN 1kg', category: 'Víveres', priceUsd: 1.20, date: daysAgo(2) },
+          { id: 'p5', storeId: 's5', product: 'Harina PAN 1kg', category: 'Víveres', priceUsd: 1.12, date: daysAgo(1) },
+          { id: 'p6', storeId: 's6', product: 'Harina PAN 1kg', category: 'Víveres', priceUsd: 1.18, date: daysAgo(0) },
+          // Arroz Blanco 1kg
+          { id: 'p7', storeId: 's1', product: 'Arroz Blanco 1kg', category: 'Víveres', priceUsd: 1.28, date: daysAgo(0) },
+          { id: 'p8', storeId: 's2', product: 'Arroz Blanco 1kg', category: 'Víveres', priceUsd: 1.35, date: daysAgo(1) },
+          { id: 'p9', storeId: 's4', product: 'Arroz Blanco 1kg', category: 'Víveres', priceUsd: 1.45, date: daysAgo(2) },
+          { id: 'p10', storeId: 's5', product: 'Arroz Blanco 1kg', category: 'Víveres', priceUsd: 1.25, date: daysAgo(0) },
+          { id: 'p11', storeId: 's6', product: 'Arroz Blanco 1kg', category: 'Víveres', priceUsd: 1.32, date: daysAgo(1) },
+          // Aceite Vegetal 1L
+          { id: 'p12', storeId: 's1', product: 'Aceite Vegetal 1L', category: 'Víveres', priceUsd: 2.65, date: daysAgo(0) },
+          { id: 'p13', storeId: 's2', product: 'Aceite Vegetal 1L', category: 'Víveres', priceUsd: 2.85, date: daysAgo(1) },
+          { id: 'p14', storeId: 's3', product: 'Aceite Vegetal 1L', category: 'Víveres', priceUsd: 3.05, date: daysAgo(2) },
+          { id: 'p15', storeId: 's4', product: 'Aceite Vegetal 1L', category: 'Víveres', priceUsd: 2.95, date: daysAgo(1) },
+          { id: 'p16', storeId: 's5', product: 'Aceite Vegetal 1L', category: 'Víveres', priceUsd: 2.75, date: daysAgo(0) },
+          // Pasta Corta 500g
+          { id: 'p17', storeId: 's1', product: 'Pasta Corta 500g', category: 'Víveres', priceUsd: 0.92, date: daysAgo(1) },
+          { id: 'p18', storeId: 's2', product: 'Pasta Corta 500g', category: 'Víveres', priceUsd: 0.98, date: daysAgo(0) },
+          { id: 'p19', storeId: 's4', product: 'Pasta Corta 500g', category: 'Víveres', priceUsd: 1.10, date: daysAgo(2) },
+          { id: 'p20', storeId: 's5', product: 'Pasta Corta 500g', category: 'Víveres', priceUsd: 0.95, date: daysAgo(1) },
+          // Azúcar Refinada 1kg
+          { id: 'p21', storeId: 's1', product: 'Azúcar Refinada 1kg', category: 'Víveres', priceUsd: 1.42, date: daysAgo(0) },
+          { id: 'p22', storeId: 's2', product: 'Azúcar Refinada 1kg', category: 'Víveres', priceUsd: 1.50, date: daysAgo(1) },
+          { id: 'p23', storeId: 's5', product: 'Azúcar Refinada 1kg', category: 'Víveres', priceUsd: 1.38, date: daysAgo(0) },
+          { id: 'p24', storeId: 's6', product: 'Azúcar Refinada 1kg', category: 'Víveres', priceUsd: 1.48, date: daysAgo(2) },
+          // Cartón de Huevos (30)
+          { id: 'p25', storeId: 's1', product: 'Cartón de Huevos (30)', category: 'Lácteos y Huevos', priceUsd: 4.50, date: daysAgo(0) },
+          { id: 'p26', storeId: 's2', product: 'Cartón de Huevos (30)', category: 'Lácteos y Huevos', priceUsd: 4.80, date: daysAgo(1) },
+          { id: 'p27', storeId: 's5', product: 'Cartón de Huevos (30)', category: 'Lácteos y Huevos', priceUsd: 4.40, date: daysAgo(0) },
+          { id: 'p28', storeId: 's6', product: 'Cartón de Huevos (30)', category: 'Lácteos y Huevos', priceUsd: 4.65, date: daysAgo(1) },
+          // Pollo Entero 1kg
+          { id: 'p29', storeId: 's1', product: 'Pollo Entero 1kg', category: 'Proteínas', priceUsd: 3.10, date: daysAgo(0) },
+          { id: 'p30', storeId: 's2', product: 'Pollo Entero 1kg', category: 'Proteínas', priceUsd: 3.35, date: daysAgo(1) },
+          { id: 'p31', storeId: 's5', product: 'Pollo Entero 1kg', category: 'Proteínas', priceUsd: 2.95, date: daysAgo(0) },
+          { id: 'p32', storeId: 's6', product: 'Pollo Entero 1kg', category: 'Proteínas', priceUsd: 3.20, date: daysAgo(2) },
+          // Café Molido 250g
+          { id: 'p33', storeId: 's1', product: 'Café Molido 250g', category: 'Bebidas', priceUsd: 2.90, date: daysAgo(1) },
+          { id: 'p34', storeId: 's2', product: 'Café Molido 250g', category: 'Bebidas', priceUsd: 3.10, date: daysAgo(0) },
+          { id: 'p35', storeId: 's3', product: 'Café Molido 250g', category: 'Bebidas', priceUsd: 3.25, date: daysAgo(1) },
+          { id: 'p36', storeId: 's4', product: 'Café Molido 250g', category: 'Bebidas', priceUsd: 2.95, date: daysAgo(2) },
+          // Papel Higiénico & Jabón
+          { id: 'p37', storeId: 's3', product: 'Papel Higiénico (4 rollos)', category: 'Limpieza', priceUsd: 1.85, date: daysAgo(0) },
+          { id: 'p38', storeId: 's1', product: 'Papel Higiénico (4 rollos)', category: 'Limpieza', priceUsd: 1.95, date: daysAgo(1) },
+          { id: 'p39', storeId: 's3', product: 'Jabón de Baño (3 pack)', category: 'Cuidado Personal', priceUsd: 2.35, date: daysAgo(0) },
+          { id: 'p40', storeId: 's2', product: 'Jabón de Baño (3 pack)', category: 'Cuidado Personal', priceUsd: 2.60, date: daysAgo(2) }
+        ],
+        history: [
+          { id: 'h1', product: 'Harina PAN 1kg', storeId: 's1', oldPrice: 1.18, newPrice: 1.09, date: daysAgo(0) },
+          { id: 'h2', product: 'Harina PAN 1kg', storeId: 's2', oldPrice: 1.12, newPrice: 1.15, date: daysAgo(2) },
+          { id: 'h3', product: 'Harina PAN 1kg', storeId: 's4', oldPrice: 1.16, newPrice: 1.20, date: daysAgo(5) },
+          { id: 'h4', product: 'Harina PAN 1kg', storeId: 's3', oldPrice: 1.22, newPrice: 1.25, date: daysAgo(8) },
+          { id: 'h5', product: 'Aceite Vegetal 1L', storeId: 's1', oldPrice: 2.90, newPrice: 2.65, date: daysAgo(0) },
+          { id: 'h6', product: 'Aceite Vegetal 1L', storeId: 's2', oldPrice: 2.80, newPrice: 2.85, date: daysAgo(3) },
+          { id: 'h7', product: 'Cartón de Huevos (30)', storeId: 's5', oldPrice: 4.20, newPrice: 4.40, date: daysAgo(0) },
+          { id: 'h8', product: 'Pollo Entero 1kg', storeId: 's5', oldPrice: 3.15, newPrice: 2.95, date: daysAgo(1) },
+          { id: 'h9', product: 'Arroz Blanco 1kg', storeId: 's5', oldPrice: 1.32, newPrice: 1.25, date: daysAgo(0) }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.stores) && Array.isArray(parsed.prices)) {
+            if (!parsed.cart) parsed.cart = {};
+            if (!parsed.currentStoreId) parsed.currentStoreId = 'all';
+            state = parsed;
+            return;
+          }
+        }
+      } catch (e) { console.warn('Error leyendo localStorage', e); }
+      state = getSeedData();
+      saveState();
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (e) { showToast('No se pudo guardar en el teléfono'); }
+    }
+
+    // ---------------------------------------------------------
+    // 2. UTILIDADES
+    // ---------------------------------------------------------
+    function calcDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function fmtUsd(v) { return `$${Number(v).toFixed(2)}`; }
+    function fmtBs(v) { return `Bs. ${(Number(v) * state.bcvRate).toFixed(2)}`; }
+    function fmtDist(km) { return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`; }
+    function getStoreById(id) { return state.stores.find(s => s.id === id); }
+
+    function timeAgo(iso) {
+      const hrs = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000);
+      if (hrs < 1) return 'Hoy';
+      if (hrs < 24) return `Hace ${hrs} h`;
+      const days = Math.floor(hrs / 24);
+      return days === 1 ? 'Hace 1 día' : `Hace ${days} días`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+
+    function getStorePriceLevel(storeId) {
+      const sp = state.prices.filter(p => p.storeId === storeId);
+      if (!sp.length) return { label: 'Sin datos', cls: 'bg-slate-100 text-slate-600', pinColor: '#64748b' };
+      let score = 0;
+      sp.forEach(p => {
+        const same = state.prices.filter(x => x.product.toLowerCase() === p.product.toLowerCase());
+        const avg = same.reduce((s, x) => s + x.priceUsd, 0) / same.length;
+        score += (p.priceUsd - avg) / (avg || 1);
+      });
+      const avgDiff = score / sp.length;
+      if (avgDiff <= -0.025) return { label: 'Económico', cls: 'bg-brand-50 text-brand-700', pinColor: '#059669' };
+      if (avgDiff >= 0.03) return { label: 'Alto', cls: 'bg-rose-50 text-rose-700', pinColor: '#e11d48' };
+      return { label: 'Promedio', cls: 'bg-amber-50 text-amber-700', pinColor: '#d97706' };
+    }
+
+    // Agrupa precios por producto único
+    function getProductCatalog() {
+      const mapProd = new Map();
+      state.prices.forEach(p => {
+        const key = p.product;
+        if (!mapProd.has(key)) mapProd.set(key, { product: p.product, category: p.category, entries: [] });
+        mapProd.get(key).entries.push(p);
+      });
+      return Array.from(mapProd.values()).map(item => {
+        const sorted = [...item.entries].sort((a, b) => a.priceUsd - b.priceUsd);
+        const cheapest = sorted[0];
+        const avgPrice = item.entries.reduce((s, x) => s + x.priceUsd, 0) / item.entries.length;
+        return { ...item, cheapest, avgPrice, sorted };
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 3. CARRITO (Agregar / Restar / Eliminar)
+    // ---------------------------------------------------------
+    function updateCart(productName, delta) {
+      const current = state.cart[productName] || 0;
+      const next = current + delta;
+      if (next <= 0) {
+        delete state.cart[productName];
+      } else {
+        state.cart[productName] = next;
+      }
+      saveState();
+      renderHomeResults();
+      renderCartUI();
+      if (delta > 0 && current === 0) showToast(`Agregado: ${productName}`);
+    }
+
+    function getCartStats() {
+      const catalog = getProductCatalog();
+      const items = Object.entries(state.cart).map(([product, qty]) => {
+        const info = catalog.find(c => c.product === product);
+        return info ? { ...info, qty } : null;
+      }).filter(Boolean);
+
+      const totalQty = items.reduce((s, i) => s + i.qty, 0);
+      const bestMixedTotal = items.reduce((s, i) => s + i.cheapest.priceUsd * i.qty, 0);
+      const avgTotal = items.reduce((s, i) => s + i.avgPrice * i.qty, 0);
+
+      // Comparativa de todo el carrito por supermercado
+      const ranking = state.stores.map(store => {
+        let total = 0;
+        let foundCount = 0;
+        let missing = [];
+
+        items.forEach(item => {
+          const entry = item.entries.find(e => e.storeId === store.id);
+          if (entry) {
+            total += entry.priceUsd * item.qty;
+            foundCount++;
+          } else {
+            // Si el local no tiene reportado ese producto, usamos promedio como referencia y lo marcamos
+            missing.push(item.product);
+          }
+        });
+
+        const dist = calcDistanceKm(userLocation.lat, userLocation.lng, store.lat, store.lng);
+        return { store, total, foundCount, missing, dist };
+      })
+      .filter(r => r.foundCount > 0)
+      .sort((a, b) => {
+        // Priorizar locales con todos los productos; luego por precio total
+        if (a.foundCount !== b.foundCount) return b.foundCount - a.foundCount;
+        return a.total - b.total;
+      });
+
+      return { items, totalQty, bestMixedTotal, avgTotal, ranking };
+    }
+
+    // ---------------------------------------------------------
+    // 4. RENDER INICIO (MOTOR DE BÚSQUEDA)
+    // ---------------------------------------------------------
+    function renderCurrentStoreSelector() {
+      const sel = document.getElementById('current-store-select');
+      const badge = document.getElementById('current-store-badge');
+      sel.innerHTML = `<option value="all">🌐 Comparar todos los supermercados</option>` +
+        state.stores.map(s => `<option value="${s.id}">📍 ${s.name}</option>`).join('');
+      sel.value = state.currentStoreId || 'all';
+      if (state.currentStoreId && state.currentStoreId !== 'all') {
+        badge.textContent = 'Local activo';
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderQuickSuggestions() {
+      const el = document.getElementById('quick-suggestions');
+      el.innerHTML = QUICK_SUGGESTIONS.map(q =>
+        `<button data-q="${q}" class="qs-btn bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-full px-3 py-1 text-[11px] font-semibold whitespace-nowrap transition">${q}</button>`
+      ).join('');
+      el.querySelectorAll('.qs-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById('home-search');
+          input.value = btn.dataset.q;
+          document.getElementById('btn-clear-search').classList.remove('hidden');
+          renderHomeResults();
+        });
+      });
+    }
+
+    function renderHomeCategories() {
+      const el = document.getElementById('home-category-chips');
+      el.innerHTML = CATEGORIES.map(cat => {
+        const active = cat === activeCategory;
+        return `<button data-cat="${cat}" class="hc-btn px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${
+          active ? 'bg-brand-600 text-white border-brand-600 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+        }">${cat}</button>`;
+      }).join('');
+      el.querySelectorAll('.hc-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.cat;
+          renderHomeCategories();
+          renderHomeResults();
+        });
+      });
+    }
+
+    function renderHomeResults() {
+      const q = document.getElementById('home-search').value.trim().toLowerCase();
+      document.getElementById('btn-clear-search').classList.toggle('hidden', !q);
+      document.getElementById('home-results-title').textContent = q ? `Resultados para "${q}"` : 'Productos populares';
+
+      const catalog = getProductCatalog().filter(item => {
+        if (activeCategory !== 'Todos' && item.category !== activeCategory) return false;
+        if (q && !item.product.toLowerCase().includes(q) && !item.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById('home-results-count').textContent = `${catalog.length} producto${catalog.length === 1 ? '' : 's'}`;
+      const listEl = document.getElementById('home-results');
+
+      if (!catalog.length) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-500">No encontramos ese producto. Usa el botón <strong>+</strong> para reportarlo.</div>`;
+        return;
+      }
+
+      const selectedStore = state.currentStoreId !== 'all' ? getStoreById(state.currentStoreId) : null;
+
+      listEl.innerHTML = catalog.map(item => {
+        const qty = state.cart[item.product] || 0;
+        const bestStore = getStoreById(item.cheapest.storeId);
+        const currentEntry = selectedStore ? item.entries.find(e => e.storeId === selectedStore.id) : null;
+
+        let priceToShow = item.cheapest.priceUsd;
+        let subLine = `Más barato en <strong class="text-slate-700">${bestStore ? bestStore.name : 'Local'}</strong>`;
+        let diffBadge = '';
+
+        if (selectedStore) {
+          if (currentEntry) {
+            priceToShow = currentEntry.priceUsd;
+            const diff = currentEntry.priceUsd - item.cheapest.priceUsd;
+            if (diff <= 0.005) {
+              diffBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200">Mejor precio aquí</span>`;
+              subLine = `Precio en <strong>${selectedStore.name}</strong>`;
+            } else {
+              diffBadge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">+${fmtUsd(diff)} vs más barato</span>`;
+              subLine = `Más barato: <strong>${fmtUsd(item.cheapest.priceUsd)}</strong> en ${bestStore ? bestStore.name : 'otro'}`;
+            }
+          } else {
+            subLine = `Sin precio en ${selectedStore.name} • Más barato en <strong>${bestStore ? bestStore.name : 'otro'}</strong>`;
+          }
+        }
+
+        const actionHtml = qty > 0
+          ? `<div class="flex items-center gap-1.5 bg-brand-50 border border-brand-200 rounded-xl p-1">
+               <button data-prod="${item.product}" data-d="-1" class="cart-step-btn w-7 h-7 rounded-lg bg-white text-brand-700 font-extrabold shadow-xs hover:bg-brand-100">−</button>
+               <span class="w-5 text-center text-xs font-extrabold text-brand-800">${qty}</span>
+               <button data-prod="${item.product}" data-d="1" class="cart-step-btn w-7 h-7 rounded-lg bg-brand-600 text-white font-extrabold shadow-xs hover:bg-brand-700">+</button>
+             </div>`
+          : `<button data-prod="${item.product}" data-d="1" class="cart-step-btn bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition">+ Agregar</button>`;
+
+        return `
+          <div class="bg-white rounded-2xl border ${qty > 0 ? 'border-brand-300 ring-1 ring-brand-200' : 'border-slate-200'} shadow-sm p-3.5 transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <h3 class="font-bold text-slate-900 text-sm">${item.product}</h3>
+                  ${diffBadge}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">${item.category} • ${item.entries.length} locales</p>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-base font-extrabold text-brand-600 leading-tight">${fmtUsd(priceToShow)}</div>
+                <div class="text-[11px] font-medium text-slate-500">${fmtBs(priceToShow)}</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 mt-2.5 pt-2.5 border-t border-slate-100">
+              <button data-detail="${item.product}" class="btn-open-detail text-[11px] text-slate-500 hover:text-brand-700 text-left truncate transition">
+                ${subLine}
+              </button>
+              <div class="shrink-0">${actionHtml}</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      listEl.querySelectorAll('.cart-step-btn').forEach(btn => {
+        btn.addEventListener('click', () => updateCart(btn.dataset.prod, Number(btn.dataset.d)));
+      });
+      listEl.querySelectorAll('.btn-open-detail').forEach(btn => {
+        btn.addEventListener('click', () => openProductDetail(btn.dataset.detail));
+      });
+    }
+
+    function openProductDetail(productName) {
+      const entries = state.prices
+        .filter(p => p.product.toLowerCase() === productName.toLowerCase())
+        .map(p => {
+          const store = getStoreById(p.storeId);
+          return { ...p, store, dist: store ? calcDistanceKm(userLocation.lat, userLocation.lng, store.lat, store.lng) : 99 };
+        })
+        .sort((a, b) => a.priceUsd - b.priceUsd);
+
+      document.getElementById('md-title').textContent = productName;
+      document.getElementById('md-subtitle').textContent = `Comparativa en ${entries.length} supermercado(s)`;
+      document.getElementById('md-body').innerHTML = entries.map((e, i) => `
+        <div class="flex items-center justify-between p-3 rounded-xl border ${i === 0 ? 'bg-brand-50/70 border-brand-200' : 'bg-slate-50 border-slate-200'}">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-900 truncate">${e.store ? e.store.name : 'Local'}</span>
+              ${i === 0 ? '<span class="text-[10px] font-bold bg-brand-600 text-white px-1.5 py-0.5 rounded-full">Más barato</span>' : ''}
+            </div>
+            <p class="text-[11px] text-slate-500">${fmtDist(e.dist)} • ${timeAgo(e.date)}</p>
+          </div>
+          <div class="text-right shrink-0 ml-2">
+            <div class="text-sm font-extrabold ${i === 0 ? 'text-brand-700' : 'text-slate-800'}">${fmtUsd(e.priceUsd)}</div>
+            <div class="text-[11px] text-slate-500">${fmtBs(e.priceUsd)}</div>
+          </div>
+        </div>`).join('');
+
+      document.getElementById('modal-detail').classList.remove('hidden');
+    }
+
+    // ---------------------------------------------------------
+    // 5. RENDER CARRITO + COMPARATIVA POR SUPERMERCADO
+    // ---------------------------------------------------------
+    function renderCartUI() {
+      const { items, totalQty, bestMixedTotal, avgTotal, ranking } = getCartStats();
+
+      // Badge en navegación inferior
+      const navBadge = document.getElementById('nav-cart-badge');
+      navBadge.textContent = totalQty;
+      navBadge.classList.toggle('hidden', totalQty === 0);
+
+      // Barra flotante inferior
+      const fbar = document.getElementById('cart-floating-bar');
+      const isCartTab = document.getElementById('tab-cart').classList.contains('active');
+      fbar.classList.toggle('hidden', totalQty === 0 || isCartTab);
+      document.getElementById('cfb-count').textContent = totalQty;
+      document.getElementById('cfb-usd').textContent = fmtUsd(bestMixedTotal);
+      document.getElementById('cfb-bs').textContent = fmtBs(bestMixedTotal);
+
+      // Pestaña de carrito
+      const emptyEl = document.getElementById('cart-empty');
+      const contentEl = document.getElementById('cart-content');
+      const clearBtn = document.getElementById('btn-clear-cart');
+
+      if (!items.length) {
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+
+      // Tarjeta de ahorro máximo (comprando mixto)
+      const mixedSavings = Math.max(0, avgTotal - bestMixedTotal);
+      document.getElementById('cart-max-savings').innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[11px] font-semibold text-brand-300 uppercase tracking-wide">Ahorro máximo (compra mixta)</div>
+            <div class="text-xl font-extrabold mt-0.5">${fmtUsd(bestMixedTotal)} <span class="text-xs font-medium text-slate-300">(${fmtBs(bestMixedTotal)})</span></div>
+            <p class="text-[11px] text-slate-300 mt-1">Comprando cada producto donde está más barato ahorras <strong class="text-brand-300">${fmtUsd(mixedSavings)}</strong> vs. el promedio.</p>
+          </div>
+        </div>`;
+
+      // Ranking de supermercados
+      const selectedId = state.currentStoreId !== 'all' ? state.currentStoreId : null;
+      const selectedRank = selectedId ? ranking.find(r => r.store.id === selectedId) : null;
+      const bestSingle = ranking[0];
+
+      document.getElementById('cart-store-ranking').innerHTML = ranking.map((r, idx) => {
+        const isBest = idx === 0;
+        const isSelected = r.store.id === selectedId;
+        const savingsVsAvg = avgTotal - r.total;
+        const diffFromSelected = selectedRank && !isSelected ? selectedRank.total - r.total : 0;
+
+        let badge = isBest
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-600 text-white">Más barato</span>`
+          : (isSelected ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-600 text-white">Tu local</span>` : '');
+
+        let note = r.missing.length
+          ? `<span class="text-amber-600">Faltan ${r.missing.length} prod.</span>`
+          : (diffFromSelected > 0.01
+              ? `<span class="text-brand-700 font-semibold">Ahorras ${fmtUsd(diffFromSelected)} vs tu local</span>`
+              : (isBest && savingsVsAvg > 0.01 ? `<span class="text-brand-700 font-semibold">Ahorras ${fmtUsd(savingsVsAvg)} vs promedio</span>` : `<span>${fmtDist(r.dist)}</span>`));
+
+        return `
+          <div class="bg-white rounded-2xl border ${isBest ? 'border-brand-300 bg-brand-50/40' : 'border-slate-200'} p-3 flex items-center justify-between gap-2 shadow-sm">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900 truncate">${r.store.name}</span>
+                ${badge}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5 flex flex-wrap gap-x-2">
+                <span>${r.foundCount}/${items.length} prod.</span>
+                <span>• ${fmtDist(r.dist)}</span>
+                <span>• ${note}</span>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-extrabold ${isBest ? 'text-brand-700' : 'text-slate-900'}">${fmtUsd(r.total)}</div>
+              <div class="text-[11px] text-slate-500">${fmtBs(r.total)}</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Lista de artículos
+      document.getElementById('cart-items-list').innerHTML = items.map(item => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-3 flex items-center justify-between gap-2 shadow-sm">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-slate-900 truncate">${item.product}</div>
+            <div class="text-[11px] text-slate-500">Desde ${fmtUsd(item.cheapest.priceUsd)} c/u • Subtotal: <strong class="text-brand-700">${fmtUsd(item.cheapest.priceUsd * item.qty)}</strong></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-prod="${item.product}" data-d="-1" class="cart-list-btn w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">−</button>
+            <span class="w-5 text-center text-xs font-extrabold">${item.qty}</span>
+            <button data-prod="${item.product}" data-d="1" class="cart-list-btn w-7 h-7 rounded-lg bg-brand-600 hover:bg-brand-700 text-white font-bold">+</button>
+            <button data-del="${item.product}" class="cart-del-btn ml-1 p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg" title="Eliminar">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>`).join('');
+
+      document.querySelectorAll('.cart-list-btn').forEach(b => {
+        b.addEventListener('click', () => updateCart(b.dataset.prod, Number(b.dataset.d)));
+      });
+      document.querySelectorAll('.cart-del-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          delete state.cart[b.dataset.del];
+          saveState();
+          renderHomeResults();
+          renderCartUI();
+        });
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 6. MAPA (Leaflet + OpenStreetMap)
+    // ---------------------------------------------------------
+    function initMap() {
+      map = L.map('map', { zoomControl: false }).setView([DEFAULT_CENTER.lat, DEFAULT_CENTER.lng], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap', maxZoom: 19
+      }).addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+      map.on('click', (e) => {
+        if (!addStoreMode) return;
+        setAddStoreMode(false);
+        openAddStoreModal(e.latlng.lat, e.latlng.lng);
+      });
+      renderMapMarkers();
+    }
+
+    function renderMapMarkers() {
+      if (!map || !markersLayer) return;
+      markersLayer.clearLayers();
+      if (userMarker) map.removeLayer(userMarker);
+      userMarker = L.marker([userLocation.lat, userLocation.lng], {
+        icon: L.divIcon({ className: '', html: '<div class="user-pulse"></div>', iconSize: [18, 18], iconAnchor: [9, 9] })
+      }).addTo(map);
+
+      state.stores.forEach(store => {
+        const count = state.prices.filter(p => p.storeId === store.id).length;
+        const level = getStorePriceLevel(store.id);
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="custom-pin" style="width:32px;height:32px;background:${level.pinColor};">$${count}</div>`,
+          iconSize: [32, 32], iconAnchor: [16, 16]
+        });
+        L.marker([store.lat, store.lng], { icon }).addTo(markersLayer)
+          .on('click', () => showMapStoreCard(store.id));
+      });
+    }
+
+    function showMapStoreCard(storeId) {
+      const store = getStoreById(storeId);
+      if (!store) return;
+      mapSelectedStoreId = storeId;
+      const dist = calcDistanceKm(userLocation.lat, userLocation.lng, store.lat, store.lng);
+      const count = state.prices.filter(p => p.storeId === store.id).length;
+      const level = getStorePriceLevel(store.id);
+      document.getElementById('msc-name').textContent = store.name;
+      const badge = document.getElementById('msc-badge');
+      badge.textContent = level.label;
+      badge.className = `text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${level.cls}`;
+      document.getElementById('msc-meta').textContent = `${fmtDist(dist)} • ${count} precios • ${store.address || 'Mérida'}`;
+      document.getElementById('map-store-card').classList.remove('hidden');
+      map.panTo([store.lat, store.lng], { animate: true });
+    }
+
+    function openStoreDetail(storeId) {
+      const store = getStoreById(storeId);
+      if (!store) return;
+      const entries = state.prices.filter(p => p.storeId === storeId).sort((a, b) => a.product.localeCompare(b.product));
+      document.getElementById('md-title').textContent = store.name;
+      document.getElementById('md-subtitle').textContent = `${store.address || 'Mérida'} • ${entries.length} precios`;
+      document.getElementById('md-body').innerHTML = entries.length
+        ? entries.map(e => `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div>
+                <div class="text-xs font-bold text-slate-900">${e.product}</div>
+                <div class="text-[11px] text-slate-500">${e.category} • ${timeAgo(e.date)}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-brand-700">${fmtUsd(e.priceUsd)}</div>
+                <div class="text-[11px] text-slate-500">${fmtBs(e.priceUsd)}</div>
+              </div>
+            </div>`).join('')
+        : '<p class="text-xs text-slate-500 text-center py-4">Sin precios registrados aún.</p>';
+      document.getElementById('modal-detail').classList.remove('hidden');
+    }
+
+    function setAddStoreMode(active) {
+      addStoreMode = active;
+      document.getElementById('map-mode-banner').classList.toggle('hidden', !active);
+      document.getElementById('map').style.cursor = active ? 'crosshair' : '';
+    }
+
+    function locateUser() {
+      if (!navigator.geolocation) {
+        showToast('Usando centro de Mérida');
+        userLocation = { ...DEFAULT_CENTER };
+        renderAll();
+        map.setView([userLocation.lat, userLocation.lng], 15);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          showToast('Ubicación actualizada');
+          renderAll();
+          map.setView([userLocation.lat, userLocation.lng], 15);
+        },
+        () => {
+          userLocation = { ...DEFAULT_CENTER };
+          showToast('Sin GPS: usando centro de Mérida');
+          renderAll();
+          map.setView([userLocation.lat, userLocation.lng], 15);
+        },
+        { timeout: 6000 }
+      );
+    }
+
+    // ---------------------------------------------------------
+    // 7. HISTORIAL, GRÁFICA SVG Y LOCALES
+    // ---------------------------------------------------------
+    function renderHistory() {
+      const products = [...new Set(state.history.map(h => h.product))];
+      const sel = document.getElementById('chart-product-select');
+      const prev = sel.value;
+      sel.innerHTML = products.map(p => `<option value="${p}">${p}</option>`).join('');
+      if (products.includes(prev)) sel.value = prev;
+      renderPriceChart(sel.value);
+
+      // Ranking de locales
+      document.getElementById('stores-ranking-list').innerHTML = state.stores.map(s => {
+        const level = getStorePriceLevel(s.id);
+        const dist = calcDistanceKm(userLocation.lat, userLocation.lng, s.lat, s.lng);
+        const count = state.prices.filter(p => p.storeId === s.id).length;
+        return `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-900 truncate">${s.name}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${level.cls}">${level.label}</span>
+              </div>
+              <div class="text-[11px] text-slate-500">${fmtDist(dist)} • ${count} precios</div>
+            </div>
+            <button data-store="${s.id}" class="btn-hr-store text-xs font-semibold text-brand-700 bg-white border border-slate-200 px-2.5 py-1 rounded-lg hover:bg-brand-50">Ver</button>
+          </div>`;
+      }).join('');
+      document.querySelectorAll('.btn-hr-store').forEach(b => b.addEventListener('click', () => openStoreDetail(b.dataset.store)));
+
+      // Lista de cambios recientes
+      const sorted = [...state.history].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 15);
+      document.getElementById('history-list').innerHTML = sorted.map(h => {
+        const store = getStoreById(h.storeId);
+        const diff = h.newPrice - h.oldPrice;
+        let icon = '→', color = 'text-slate-500 bg-slate-100';
+        if (diff < -0.001) { icon = '↓'; color = 'text-brand-700 bg-brand-50'; }
+        else if (diff > 0.001) { icon = '↑'; color = 'text-rose-700 bg-rose-50'; }
+        return `
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg font-bold text-sm flex items-center justify-center shrink-0 ${color}">${icon}</span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-900 truncate">${h.product}</div>
+                <div class="text-[11px] text-slate-500 truncate">${store ? store.name : 'Local'} • ${timeAgo(h.date)}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-bold text-slate-900">${fmtUsd(h.newPrice)}</div>
+              <div class="text-[10px] text-slate-400 line-through">${fmtUsd(h.oldPrice)}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderPriceChart(productName) {
+      const box = document.getElementById('price-chart');
+      const pts = state.history
+        .filter(h => h.product === productName)
+        .sort((a, b) => new Date(a.date) - new Date(b.date))
+        .map(h => ({ val: h.newPrice, date: new Date(h.date).toLocaleDateString('es-VE', { day: '2-digit', month: 'short' }) }));
+
+      if (pts.length < 2) {
+        box.innerHTML = `<span class="text-xs text-slate-400">Se necesitan al menos 2 registros para graficar.</span>`;
+        return;
+      }
+
+      const w = 320, h = 140, pad = 26;
+      const min = Math.min(...pts.map(p => p.val)) * 0.95;
+      const max = Math.max(...pts.map(p => p.val)) * 1.05;
+      const range = max - min || 1;
+      const x = i => pad + (i * (w - pad * 2)) / (pts.length - 1);
+      const y = v => h - pad - ((v - min) * (h - pad * 2)) / range;
+
+      const line = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(p.val).toFixed(1)}`).join(' ');
+      const circles = pts.map((p, i) => `
+        <circle cx="${x(i)}" cy="${y(p.val)}" r="4.5" fill="#059669" stroke="#ffffff" stroke-width="2"/>
+        <text x="${x(i)}" y="${y(p.val) - 9}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f172a">$${p.val.toFixed(2)}</text>
+        <text x="${x(i)}" y="${h - 7}" text-anchor="middle" font-size="8.5" fill="#64748b">${p.date}</text>
+      `).join('');
+
+      box.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" class="w-full h-full">
+          <line x1="${pad}" y1="${h - pad}" x2="${w - pad}" y2="${h - pad}" stroke="#e2e8f0" stroke-width="1"/>
+          <path d="${line}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          ${circles}
+        </svg>`;
+    }
+
+    // ---------------------------------------------------------
+    // 8. NAVEGACIÓN, MODALES Y EVENTOS
+    // ---------------------------------------------------------
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        const active = b.dataset.tab === tabId;
+        b.classList.toggle('text-brand-600', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('text-slate-500', !active);
+        b.classList.toggle('font-medium', !active);
+      });
+      renderCartUI();
+      if (tabId === 'tab-map' && map) setTimeout(() => map.invalidateSize(), 120);
+    }
+
+    function openAddPriceModal(preselectStoreId = null) {
+      const sel = document.getElementById('ap-store');
+      sel.innerHTML = state.stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+      if (preselectStoreId && preselectStoreId !== 'all') sel.value = preselectStoreId;
+      else if (state.currentStoreId !== 'all') sel.value = state.currentStoreId;
+
+      const unique = [...new Set(state.prices.map(p => p.product))];
+      document.getElementById('products-datalist').innerHTML = unique.map(p => `<option value="${p}">`).join('');
+      document.getElementById('ap-bs-preview').textContent = 'Bs. 0.00';
+      document.getElementById('modal-add-price').classList.remove('hidden');
+    }
+
+    function openAddStoreModal(lat = userLocation.lat, lng = userLocation.lng) {
+      document.getElementById('as-lat').value = Number(lat).toFixed(5);
+      document.getElementById('as-lng').value = Number(lng).toFixed(5);
+      document.getElementById('modal-add-store').classList.remove('hidden');
+    }
+
+    function renderAll() {
+      document.getElementById('bcv-display').textContent = `Bs. ${state.bcvRate.toFixed(2)}`;
+      renderCurrentStoreSelector();
+      renderQuickSuggestions();
+      renderHomeCategories();
+      renderHomeResults();
+      renderCartUI();
+      renderMapMarkers();
+      renderHistory();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => document.getElementById(b.dataset.close).classList.add('hidden')));
+
+      document.getElementById('current-store-select').addEventListener('change', (e) => {
+        state.currentStoreId = e.target.value;
+        saveState();
+        renderCurrentStoreSelector();
+        renderHomeResults();
+        renderCartUI();
+      });
+
+      document.getElementById('home-search').addEventListener('input', renderHomeResults);
+      document.getElementById('btn-clear-search').addEventListener('click', () => {
+        document.getElementById('home-search').value = '';
+        renderHomeResults();
+      });
+
+      document.getElementById('btn-open-cart-bar').addEventListener('click', () => switchTab('tab-cart'));
+      document.getElementById('btn-go-search').addEventListener('click', () => switchTab('tab-home'));
+      document.getElementById('btn-clear-cart').addEventListener('click', () => {
+        state.cart = {};
+        saveState();
+        renderHomeResults();
+        renderCartUI();
+        showToast('Carrito vaciado');
+      });
+
+      // Mapa
+      document.getElementById('btn-locate').addEventListener('click', locateUser);
+      document.getElementById('btn-add-store-mode').addEventListener('click', () => setAddStoreMode(true));
+      document.getElementById('btn-cancel-add-store').addEventListener('click', () => setAddStoreMode(false));
+      document.getElementById('msc-close').addEventListener('click', () => document.getElementById('map-store-card').classList.add('hidden'));
+      document.getElementById('msc-view-prices').addEventListener('click', () => openStoreDetail(mapSelectedStoreId));
+      document.getElementById('msc-add-price').addEventListener('click', () => openAddPriceModal(mapSelectedStoreId));
+
+      // FABs y botones
+      document.getElementById('fab-add-price').addEventListener('click', () => openAddPriceModal());
+      document.getElementById('btn-new-store-list').addEventListener('click', () => openAddStoreModal());
+      document.getElementById('chart-product-select').addEventListener('change', (e) => renderPriceChart(e.target.value));
+
+      // Vista previa en Bs.
+      document.getElementById('ap-price').addEventListener('input', (e) => {
+        document.getElementById('ap-bs-preview').textContent = fmtBs(parseFloat(e.target.value) || 0);
+      });
+
+      // Guardar precio
+      document.getElementById('form-add-price').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const storeId = document.getElementById('ap-store').value;
+        const product = document.getElementById('ap-product').value.trim();
+        const category = document.getElementById('ap-category').value;
+        const priceUsd = parseFloat(document.getElementById('ap-price').value);
+        if (!product || isNaN(priceUsd) || priceUsd <= 0) return;
+
+        const now = new Date().toISOString();
+        const existing = state.prices.find(p => p.storeId === storeId && p.product.toLowerCase() === product.toLowerCase());
+        const oldPrice = existing ? existing.priceUsd : priceUsd;
+        if (existing) {
+          existing.priceUsd = priceUsd; existing.category = category; existing.date = now;
+        } else {
+          state.prices.push({ id: 'p' + Date.now(), storeId, product, category, priceUsd, date: now });
+        }
+        state.history.unshift({ id: 'h' + Date.now(), product, storeId, oldPrice, newPrice: priceUsd, date: now });
+        saveState();
+        renderAll();
+        e.target.reset();
+        document.getElementById('modal-add-price').classList.add('hidden');
+        showToast('¡Precio guardado!');
+      });
+
+      // Guardar local
+      document.getElementById('form-add-store').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('as-name').value.trim();
+        const address = document.getElementById('as-address').value.trim();
+        const lat = parseFloat(document.getElementById('as-lat').value);
+        const lng = parseFloat(document.getElementById('as-lng').value);
+        if (!name || isNaN(lat) || isNaN(lng)) return;
+        state.stores.push({ id: 's' + Date.now(), name, address: address || 'Mérida', lat, lng });
+        saveState();
+        renderAll();
+        e.target.reset();
+        document.getElementById('modal-add-store').classList.add('hidden');
+        showToast('Local agregado');
+      });
+
+      // Tasa BCV
+      document.getElementById('btn-bcv').addEventListener('click', () => {
+        document.getElementById('bcv-input').value = state.bcvRate.toFixed(2);
+        document.getElementById('modal-bcv').classList.remove('hidden');
+      });
+      document.getElementById('btn-save-bcv').addEventListener('click', () => {
+        const val = parseFloat(document.getElementById('bcv-input').value);
+        if (isNaN(val) || val <= 0) return;
+        state.bcvRate = val;
+        saveState();
+        renderAll();
+        document.getElementById('modal-bcv').classList.add('hidden');
+        showToast(`BCV actualizado: Bs. ${val.toFixed(2)}`);
+      });
+
+      // Exportar JSON
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `precioruta-merida-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON descargado');
+      });
+
+      // Importar JSON
+      document.getElementById('input-import-json').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            if (!Array.isArray(data.stores) || !Array.isArray(data.prices)) throw new Error();
+            if (!data.cart) data.cart = {};
+            state = data;
+            saveState();
+            renderAll();
+            showToast('Datos importados');
+          } catch { showToast('Archivo JSON inválido'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Restablecer
+      document.getElementById('btn-reset-data').addEventListener('click', () => {
+        state = getSeedData();
+        saveState();
+        renderAll();
+        showToast('Datos restablecidos');
+      });
+    }
+
+    window.addEventListener('load', () => {
+      loadState();
+      initMap();
+      bindEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
