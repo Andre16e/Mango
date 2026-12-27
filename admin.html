@@ -214,6 +214,7 @@
     }
     .modal h3 { font-size: 1.08rem; font-weight: 800; margin-bottom: 14px; }
     .modal .field { margin-bottom: 11px; }
+    .coord-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
     /* TOAST */
     .toast {
@@ -308,6 +309,18 @@
     </div>
   </div>
 
+  <!-- GESTIÓN DE SUPERMERCADOS / LOCALES -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">Gestión de supermercados / locales</div>
+        <div class="card-sub">Edita el nombre, dirección o coordenadas, o elimina locales registrados</div>
+      </div>
+      <input type="search" id="storeSearch" placeholder="Buscar local o dirección..." style="max-width:260px;" oninput="renderStores()" />
+    </div>
+    <div class="list" id="storesList"></div>
+  </div>
+
   <!-- LISTADO DE REPORTES -->
   <div class="card">
     <div class="card-header">
@@ -327,7 +340,7 @@
   </div>
 </main>
 
-<!-- MODAL EDITAR -->
+<!-- MODAL EDITAR PRECIO -->
 <div class="modal-bg hidden" id="modalEdit">
   <div class="modal">
     <h3>Editar registro de precio</h3>
@@ -351,6 +364,24 @@
     <div style="display:flex;gap:8px;margin-top:14px;">
       <button class="btn" style="flex:1;" onclick="saveEdit()">Guardar cambios</button>
       <button class="btn btn-outline" style="flex:1;" onclick="closeEditModal()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDITAR SUPERMERCADO -->
+<div class="modal-bg hidden" id="modalEditStore">
+  <div class="modal">
+    <h3>Editar supermercado / local</h3>
+    <input type="hidden" id="editStoreId" />
+    <div class="field"><label>Nombre del local</label><input type="text" id="editStoreName" /></div>
+    <div class="field"><label>Dirección / Referencia</label><input type="text" id="editStoreAddr" /></div>
+    <div class="coord-grid">
+      <div class="field"><label>Latitud</label><input type="number" step="any" id="editStoreLat" /></div>
+      <div class="field"><label>Longitud</label><input type="number" step="any" id="editStoreLng" /></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px;">
+      <button class="btn" style="flex:1;" onclick="saveStoreEdit()">Guardar cambios</button>
+      <button class="btn btn-outline" style="flex:1;" onclick="closeEditStoreModal()">Cancelar</button>
     </div>
   </div>
 </div>
@@ -380,6 +411,10 @@
 
   function closeEditModal() {
     document.getElementById('modalEdit').classList.add('hidden');
+  }
+
+  function closeEditStoreModal() {
+    document.getElementById('modalEditStore').classList.add('hidden');
   }
 
   function getStoreName(id) {
@@ -441,6 +476,7 @@
     document.getElementById('editStore').innerHTML = opts;
 
     renderStats();
+    renderStores();
     renderPrices();
   }
 
@@ -454,6 +490,84 @@
     document.getElementById('statApproved').textContent = approved;
     document.getElementById('statFake').textContent = fake;
     document.getElementById('statStores').textContent = state.stores.length;
+  }
+
+  function renderStores() {
+    const q = (document.getElementById('storeSearch').value || '').toLowerCase().trim();
+    let list = state.stores;
+    if (q) {
+      list = list.filter(s =>
+        (s.name || '').toLowerCase().includes(q) ||
+        (s.address || '').toLowerCase().includes(q)
+      );
+    }
+
+    const el = document.getElementById('storesList');
+    if (!list.length) {
+      el.innerHTML = `<div style="text-align:center;padding:24px;color:var(--muted);font-size:0.86rem;">No hay locales registrados con ese filtro.</div>`;
+      return;
+    }
+
+    el.innerHTML = list.map(s => {
+      const count = state.prices.filter(p => p.store_id === s.id).length;
+      const coords = (s.lat != null && s.lng != null) ? `${Number(s.lat).toFixed(4)}, ${Number(s.lng).toFixed(4)}` : 'Sin coordenadas';
+      return `
+        <div class="row-item">
+          <div class="row-main">
+            <div class="row-title">${s.name}</div>
+            <div class="row-meta">
+              <span>${s.address || 'Sin dirección'}</span>
+              <span class="badge">${count} ${count === 1 ? 'reporte' : 'reportes'}</span>
+              <span class="badge">${coords}</span>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-outline btn-sm" onclick="openEditStore('${s.id}')">Editar</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteStore('${s.id}')">Eliminar</button>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function openEditStore(id) {
+    const s = state.stores.find(x => x.id === id);
+    if (!s) return;
+    document.getElementById('editStoreId').value = s.id;
+    document.getElementById('editStoreName').value = s.name || '';
+    document.getElementById('editStoreAddr').value = s.address || '';
+    document.getElementById('editStoreLat').value = s.lat ?? '';
+    document.getElementById('editStoreLng').value = s.lng ?? '';
+    document.getElementById('modalEditStore').classList.remove('hidden');
+  }
+
+  async function saveStoreEdit() {
+    const id = document.getElementById('editStoreId').value;
+    const name = document.getElementById('editStoreName').value.trim();
+    const address = document.getElementById('editStoreAddr').value.trim();
+    const lat = parseFloat(document.getElementById('editStoreLat').value);
+    const lng = parseFloat(document.getElementById('editStoreLng').value);
+    if (!name) return toast('El nombre del local es obligatorio');
+    if (isNaN(lat) || isNaN(lng)) return toast('Ingresa coordenadas válidas');
+
+    const { error } = await sb.from('stores').update({ name, address, lat, lng }).eq('id', id);
+    if (error) return toast('Error: ' + error.message);
+    closeEditStoreModal();
+    toast('Local actualizado');
+    await loadData();
+  }
+
+  async function deleteStore(id) {
+    const s = state.stores.find(x => x.id === id);
+    const count = state.prices.filter(p => p.store_id === id).length;
+    const msg = count > 0
+      ? `¿Eliminar "${s?.name || 'este local'}"? Tiene ${count} reportes de precios asociados.`
+      : `¿Seguro que deseas eliminar "${s?.name || 'este local'}"?`;
+    if (!confirm(msg)) return;
+
+    const { error } = await sb.from('stores').delete().eq('id', id);
+    if (error) return toast('Error: ' + error.message);
+    toast('Local eliminado');
+    await loadData();
   }
 
   function setFilter(f) {
