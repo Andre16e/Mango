@@ -141,7 +141,7 @@
   <div id="loginView" class="card login-box">
     <h2 style="margin-bottom:6px;font-size:1.2rem;">Acceso Administrador</h2>
     <p style="font-size:0.84rem;color:var(--muted);margin-bottom:16px;">Inicia sesión para verificar los precios reportados hoy.</p>
-    <div class="field"><label>Correo electrónico</label><input type="email" id="email" placeholder="tu@correo.com" /></div>
+    <div class="field"><label>Correo electrónico</label><input type="email" id="email" placeholder="elvisramo1@gmail.com" /></div>
     <div class="field"><label>Contraseña</label><input type="password" id="pass" placeholder="••••••" /></div>
     <button class="btn" style="width:100%;padding:12px;" onclick="doLogin()">Entrar al panel</button>
   </div>
@@ -183,8 +183,7 @@
 <script>
   const SUPABASE_URL = 'https://xvopzxdmtsjuhjyfwdum.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_aXUFLvVrhuSuwoLf5Z11Gg_EzY5WAih';
-  // Opcional: escribe tu correo exacto para bloquear el acceso a cualquier otro usuario
-  const ADMIN_EMAIL = '';
+  const ADMIN_EMAIL = 'elvisramo1@gmail.com';
 
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
   let state = { user: null, stores: [], prices: [], bcv: 948.97, filter: 'pendiente' };
