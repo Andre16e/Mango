@@ -185,7 +185,7 @@
     }
     .badge-aprobado { background: var(--success-soft); color: var(--success); }
     .badge-pendiente { background: var(--warning-soft); color: var(--warning); }
-    .badge-falso { background: var(--danger-soft); color: var(--danger); }
+    .badge-falso, .badge-rechazado { background: var(--danger-soft); color: var(--danger); }
     .row-price { font-weight: 800; font-size: 1.05rem; color: var(--primary); margin-right: 6px; }
     .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
@@ -266,10 +266,10 @@
   <!-- STATS -->
   <div class="stats-grid">
     <div class="stat-card"><div class="stat-label">Total reportes</div><div class="stat-val orange" id="statTotal">0</div></div>
-    <div class="stat-card"><div class="stat-label">Pendientes</div><div class="stat-val amber" id="statPending">0</div></div>
-    <div class="stat-card"><div class="stat-label">Aprobados</div><div class="stat-val green" id="statApproved">0</div></div>
-    <div class="stat-card"><div class="stat-label">Falsos</div><div class="stat-val red" id="statFake">0</div></div>
-    <div class="stat-card"><div class="stat-label">Locales</div><div class="stat-val" id="statStores">0</div></div>
+    <div class="stat-card"><div class="stat-label">Precios pendientes</div><div class="stat-val amber" id="statPending">0</div></div>
+    <div class="stat-card"><div class="stat-label">Precios aprobados</div><div class="stat-val green" id="statApproved">0</div></div>
+    <div class="stat-card"><div class="stat-label">Locales pendientes</div><div class="stat-val amber" id="statStoresPending">0</div></div>
+    <div class="stat-card"><div class="stat-label">Total locales</div><div class="stat-val" id="statStores">0</div></div>
   </div>
 
   <!-- CARGA DIRECTA DE PRECIO -->
@@ -314,7 +314,7 @@
     <div class="card-header">
       <div>
         <div class="card-title">Gestión de supermercados / locales</div>
-        <div class="card-sub">Edita el nombre, dirección o coordenadas, o elimina locales registrados</div>
+        <div class="card-sub">Aprueba tiendas enviadas por usuarios, edita o elimina locales</div>
       </div>
       <input type="search" id="storeSearch" placeholder="Buscar local o dirección..." style="max-width:260px;" oninput="renderStores()" />
     </div>
@@ -484,17 +484,21 @@
     const total = state.prices.length;
     const pending = state.prices.filter(p => (p.status || 'aprobado') === 'pendiente').length;
     const approved = state.prices.filter(p => (p.status || 'aprobado') === 'aprobado').length;
-    const fake = state.prices.filter(p => p.status === 'falso').length;
+    const storesPending = state.stores.filter(s => (s.status || 'aprobado') === 'pendiente').length;
     document.getElementById('statTotal').textContent = total;
     document.getElementById('statPending').textContent = pending;
     document.getElementById('statApproved').textContent = approved;
-    document.getElementById('statFake').textContent = fake;
+    document.getElementById('statStoresPending').textContent = storesPending;
     document.getElementById('statStores').textContent = state.stores.length;
   }
 
   function renderStores() {
     const q = (document.getElementById('storeSearch').value || '').toLowerCase().trim();
-    let list = state.stores;
+    let list = [...state.stores].sort((a, b) => {
+      const aP = (a.status === 'pendiente') ? 0 : 1;
+      const bP = (b.status === 'pendiente') ? 0 : 1;
+      return aP - bP;
+    });
     if (q) {
       list = list.filter(s =>
         (s.name || '').toLowerCase().includes(q) ||
@@ -509,6 +513,7 @@
     }
 
     el.innerHTML = list.map(s => {
+      const st = s.status || 'aprobado';
       const count = state.prices.filter(p => p.store_id === s.id).length;
       const coords = (s.lat != null && s.lng != null) ? `${Number(s.lat).toFixed(4)}, ${Number(s.lng).toFixed(4)}` : 'Sin coordenadas';
       return `
@@ -516,17 +521,27 @@
           <div class="row-main">
             <div class="row-title">${s.name}</div>
             <div class="row-meta">
+              <span class="badge badge-${st}">${st.toUpperCase()}</span>
               <span>${s.address || 'Sin dirección'}</span>
               <span class="badge">${count} ${count === 1 ? 'reporte' : 'reportes'}</span>
               <span class="badge">${coords}</span>
             </div>
           </div>
           <div class="row-actions">
+            ${st !== 'aprobado' ? `<button class="btn btn-success btn-sm" onclick="setStoreStatus('${s.id}','aprobado')">Aprobar</button>` : ''}
+            ${st !== 'rechazado' ? `<button class="btn btn-warning btn-sm" onclick="setStoreStatus('${s.id}','rechazado')">Rechazar</button>` : ''}
             <button class="btn btn-outline btn-sm" onclick="openEditStore('${s.id}')">Editar</button>
             <button class="btn btn-danger btn-sm" onclick="deleteStore('${s.id}')">Eliminar</button>
           </div>
         </div>`;
     }).join('');
+  }
+
+  async function setStoreStatus(id, status) {
+    const { error } = await sb.from('stores').update({ status }).eq('id', id);
+    if (error) return toast('Error: ' + error.message);
+    toast(status === 'aprobado' ? 'Local aprobado para todos' : 'Local rechazado');
+    await loadData();
   }
 
   function openEditStore(id) {
