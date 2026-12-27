@@ -973,8 +973,16 @@
   function renderChips() {
     const cats = ['Todas', 'Alimentos', 'Bebidas', 'Lácteos', 'Limpieza', 'Higiene', 'Otros'];
     document.getElementById('categoryChips').innerHTML = cats.map(c =>
-      `<button class="chip ${state.category === c ? 'active' : ''}" onclick="state.category='${c}';state.visibleLimit=12;state.showAllProducts=(c!=='Todas');renderChips();renderSearch();">${c}</button>`
+      `<button class="chip ${state.category === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
     ).join('');
+  }
+
+  function selectCategory(cat) {
+    state.category = cat;
+    state.visibleLimit = 12;
+    state.showAllProducts = (cat !== 'Todas');
+    renderChips();
+    renderSearch();
   }
 
   function toggleShowAllProducts() {
