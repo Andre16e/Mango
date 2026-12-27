@@ -45,7 +45,7 @@
       font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
       text-transform: uppercase; letter-spacing: 0.04em;
     }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .link-btn {
       color: #e2e8f0; text-decoration: none; font-size: 0.8rem; font-weight: 600;
       background: rgba(255,255,255,0.1); padding: 7px 12px; border-radius: 999px;
@@ -109,10 +109,29 @@
     .login-box { max-width: 380px; margin: 60px auto; }
     .field { margin-bottom: 12px; }
     .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    .field input {
+    .field input, .field select {
       width: 100%; padding: 11px 12px; border: 1.5px solid var(--border);
-      border-radius: 10px; font-size: 0.92rem; outline: none;
+      border-radius: 10px; font-size: 0.92rem; outline: none; background: var(--surface); color: var(--text);
     }
+    .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 900;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal {
+      background: var(--surface); color: var(--text);
+      width: 100%; max-width: 440px; border-radius: 20px;
+      padding: 22px; border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.25);
+    }
+    .modal h3 { margin-bottom: 6px; font-size: 1.12rem; font-weight: 800; }
+    .modal-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 14px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-actions .btn { flex: 1; padding: 11px; }
+
     .hidden { display: none !important; }
     .toast {
       position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 999;
@@ -130,6 +149,7 @@
       <span class="badge-admin">Admin</span>
     </div>
     <div class="header-actions">
+      <button class="btn btn-sm hidden" id="btnNewPrice" onclick="openAddPriceModal()">+ Subir precio</button>
       <a class="link-btn" href="./index.html">← Vista usuario</a>
       <button class="btn btn-sm btn-danger hidden" id="btnLogout" onclick="doLogout()">Salir</button>
     </div>
@@ -140,7 +160,7 @@
   <!-- LOGIN -->
   <div id="loginView" class="card login-box">
     <h2 style="margin-bottom:6px;font-size:1.2rem;">Acceso Administrador</h2>
-    <p style="font-size:0.84rem;color:var(--muted);margin-bottom:16px;">Inicia sesión para verificar los precios reportados hoy.</p>
+    <p style="font-size:0.84rem;color:var(--muted);margin-bottom:16px;">Inicia sesión para gestionar y verificar los precios.</p>
     <div class="field"><label>Correo electrónico</label><input type="email" id="email" placeholder="elvisramo1@gmail.com" /></div>
     <div class="field"><label>Contraseña</label><input type="password" id="pass" placeholder="••••••" /></div>
     <button class="btn" style="width:100%;padding:12px;" onclick="doLogin()">Entrar al panel</button>
@@ -170,10 +190,55 @@
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
         <h3 style="font-size:1rem;font-weight:800;">Balance y verificación de precios</h3>
-        <button class="btn btn-outline btn-sm" onclick="loadData()">↻ Actualizar</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-sm" onclick="openAddPriceModal()">+ Subir precio</button>
+          <button class="btn btn-outline btn-sm" onclick="loadData()">↻ Actualizar</button>
+        </div>
       </div>
       <div class="chips" id="filterChips"></div>
       <div id="list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL SUBIR PRECIO (ADMIN) -->
+<div class="modal-bg hidden" id="modalAddPrice">
+  <div class="modal">
+    <h3>Subir precio aprobado</h3>
+    <p class="modal-sub">Se publicará directamente como <b>Aprobado</b> en la vista de usuarios.</p>
+    <div class="field">
+      <label>Supermercado / Local</label>
+      <select id="apStore"></select>
+    </div>
+    <div class="field">
+      <label>Nombre del producto</label>
+      <input type="text" id="apProduct" placeholder="Ej: Harina PAN Maíz Blanco 1kg" />
+    </div>
+    <div class="field">
+      <label>Categoría</label>
+      <select id="apCategory">
+        <option>Alimentos</option>
+        <option>Bebidas</option>
+        <option>Lácteos</option>
+        <option>Limpieza</option>
+        <option>Higiene</option>
+        <option>Otros</option>
+      </select>
+    </div>
+    <div class="price-grid">
+      <div class="field">
+        <label>Precio en USD ($)</label>
+        <input type="number" step="0.01" id="apUsd" placeholder="1.25" oninput="syncFromUsd()" />
+      </div>
+      <div class="field">
+        <label>O en Bolívares (Bs.)</label>
+        <input type="number" step="0.01" id="apBs" placeholder="1186.21" oninput="syncFromBs()" />
+      </div>
+    </div>
+    <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;" id="apRateHint">Tasa BCV usada: --</div>
+    <div class="modal-actions">
+      <button class="btn" onclick="submitAdminPrice()">Publicar precio</button>
+      <button class="btn btn-outline" onclick="closeAddPriceModal()">Cancelar</button>
     </div>
   </div>
 </div>
@@ -214,6 +279,7 @@
     document.getElementById('loginView').classList.toggle('hidden', !!user);
     document.getElementById('adminView').classList.toggle('hidden', !user);
     document.getElementById('btnLogout').classList.toggle('hidden', !user);
+    document.getElementById('btnNewPrice').classList.toggle('hidden', !user);
     if (user) { await loadData(); renderFilters(); }
   }
 
@@ -229,14 +295,60 @@
 
   async function loadData() {
     const [stRes, prRes, setRes] = await Promise.all([
-      sb.from('stores').select('*'),
+      sb.from('stores').select('*').order('name'),
       sb.from('prices').select('*').order('created_at', { ascending: false }),
       sb.from('settings').select('*').eq('key', 'bcv_rate').maybeSingle()
     ]);
-    if (stRes.data) state.stores = stRes.data;
+    if (stRes.data) {
+      state.stores = stRes.data;
+      document.getElementById('apStore').innerHTML = state.stores.length
+        ? state.stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('')
+        : `<option value="">No hay locales registrados</option>`;
+    }
     if (prRes.data) state.prices = prRes.data;
     if (setRes.data && !isNaN(parseFloat(setRes.data.value))) state.bcv = parseFloat(setRes.data.value);
     render();
+  }
+
+  function openAddPriceModal() {
+    document.getElementById('apRateHint').textContent = `Tasa BCV usada: Bs. ${state.bcv.toFixed(2)} / $1`;
+    document.getElementById('modalAddPrice').classList.remove('hidden');
+  }
+  function closeAddPriceModal() {
+    document.getElementById('modalAddPrice').classList.add('hidden');
+  }
+  function syncFromUsd() {
+    const u = parseFloat(document.getElementById('apUsd').value);
+    document.getElementById('apBs').value = !isNaN(u) && u >= 0 ? (u * state.bcv).toFixed(2) : '';
+  }
+  function syncFromBs() {
+    const b = parseFloat(document.getElementById('apBs').value);
+    document.getElementById('apUsd').value = !isNaN(b) && b >= 0 && state.bcv > 0 ? (b / state.bcv).toFixed(2) : '';
+  }
+
+  async function submitAdminPrice() {
+    const store_id = document.getElementById('apStore').value;
+    const product_name = document.getElementById('apProduct').value.trim();
+    const category = document.getElementById('apCategory').value;
+    const price_usd = parseFloat(document.getElementById('apUsd').value);
+    if (!store_id || !product_name || isNaN(price_usd) || price_usd <= 0) {
+      return toast('Completa supermercado, producto y precio');
+    }
+    const { error } = await sb.from('prices').insert({
+      store_id,
+      product_name,
+      category,
+      price_usd,
+      reported_by: state.user.id,
+      status: 'aprobado'
+    });
+    if (error) return toast('Error: ' + error.message);
+    document.getElementById('apProduct').value = '';
+    document.getElementById('apUsd').value = '';
+    document.getElementById('apBs').value = '';
+    closeAddPriceModal();
+    toast('Precio publicado y aprobado');
+    await loadData();
   }
 
   function renderFilters() {
@@ -253,7 +365,6 @@
   }
 
   function render() {
-    // Promedio por producto (excluyendo los falsos)
     const byProduct = {};
     state.prices.forEach(p => {
       if (p.status === 'falso') return;
@@ -322,7 +433,8 @@
           <div class="row-actions">
             <button class="btn btn-sm" onclick="setStatus('${p.id}','aprobado')">✓ Correcto</button>
             <button class="btn btn-sm btn-danger" onclick="setStatus('${p.id}','falso')">✕ Falso</button>
-            <button class="btn btn-sm btn-outline" onclick="setStatus('${p.id}','pendiente')">Dejar pendiente</button>
+            <button class="btn btn-sm btn-outline" onclick="setStatus('${p.id}','pendiente')">Pendiente</button>
+            <button class="btn btn-sm btn-outline" style="color:var(--danger);border-color:#fca5a5;" onclick="deletePrice('${p.id}')">Eliminar</button>
           </div>
         </div>`;
     }).join('');
@@ -332,6 +444,14 @@
     const { error } = await sb.from('prices').update({ status }).eq('id', id);
     if (error) return toast('Error: ' + error.message);
     toast(status === 'aprobado' ? 'Marcado como correcto' : status === 'falso' ? 'Marcado como falso' : 'Movido a pendientes');
+    await loadData();
+  }
+
+  async function deletePrice(id) {
+    if (!confirm('¿Eliminar este precio permanentemente?')) return;
+    const { error } = await sb.from('prices').delete().eq('id', id);
+    if (error) return toast('Error al eliminar: ' + error.message);
+    toast('Precio eliminado');
     await loadData();
   }
 
