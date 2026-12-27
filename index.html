@@ -4,212 +4,398 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PrecioRuta Mérida</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
-      --card: #ffffff;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
       --text: #0f172a;
+      --text-secondary: #475569;
       --muted: #64748b;
-      --primary: #10b981;
-      --primary-dark: #059669;
-      --primary-soft: #ecfdf5;
-      --accent: #2563eb;
-      --danger: #ef4444;
       --border: #e2e8f0;
-      --radius: 18px;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
-      --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.05);
+      --primary: #059669;
+      --primary-bright: #10b981;
+      --primary-soft: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --danger: #dc2626;
+      --header-bg: rgba(255, 255, 255, 0.85);
+      --nav-bg: rgba(255, 255, 255, 0.9);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px -10px rgba(15, 23, 42, 0.16);
+      --radius: 20px;
+      --radius-sm: 12px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 100px; min-height: 100vh; }
 
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --primary: #10b981;
+      --primary-bright: #34d399;
+      --primary-soft: rgba(16, 185, 129, 0.14);
+      --primary-border: rgba(16, 185, 129, 0.3);
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.15);
+      --header-bg: rgba(11, 17, 32, 0.85);
+      --nav-bg: rgba(17, 24, 39, 0.92);
+      --shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.5);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 108px;
+      min-height: 100vh;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    svg { display: block; flex-shrink: 0; }
+
+    /* HEADER */
     header {
       position: sticky; top: 0; z-index: 500;
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: #fff; padding: 12px 16px;
-      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
     }
     .header-inner {
-      max-width: 760px; margin: 0 auto;
+      max-width: 780px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.12rem; letter-spacing: -0.02em; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.05rem; letter-spacing: -0.025em;
+    }
     .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      background: rgba(255,255,255,0.2); backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+      width: 36px; height: 36px; border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
     }
-    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .brand-sub {
+      display: block; font-size: 0.68rem; font-weight: 600;
+      color: var(--muted); letter-spacing: 0.01em; margin-top: -1px;
+    }
+    .header-actions { display: flex; align-items: center; gap: 7px; }
     .pill {
-      background: rgba(255,255,255,0.18); color: #fff;
-      border: 1px solid rgba(255,255,255,0.28);
-      padding: 6px 11px; border-radius: 999px;
-      font-size: 0.78rem; font-weight: 700; cursor: pointer;
-      backdrop-filter: blur(6px); transition: 0.15s;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+      transition: 0.15s; white-space: nowrap;
     }
-    .pill:hover { background: rgba(255,255,255,0.28); }
-    .pill-auth { background: #fff; color: var(--primary-dark); border-color: #fff; }
+    .pill:hover { border-color: var(--primary-bright); }
+    .pill-rate {
+      background: var(--primary-soft); color: var(--primary);
+      border-color: var(--primary-border);
+    }
+    .pill-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--primary-bright);
+    }
+    .pill-icon {
+      width: 34px; height: 34px; padding: 0;
+      justify-content: center; border-radius: 50%;
+    }
+    .pill-auth {
+      background: var(--text); color: var(--bg);
+      border-color: transparent;
+    }
 
-    .container { max-width: 760px; margin: 0 auto; padding: 14px; }
+    /* CONTAINER */
+    .container { max-width: 780px; margin: 0 auto; padding: 18px 16px; }
 
-    .hero-card {
-      background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
-      border: 1px solid #bbf7d0; border-radius: var(--radius);
-      padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm);
+    /* CARDS */
+    .store-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
     }
-    .hero-label {
-      font-size: 0.78rem; font-weight: 700; color: var(--primary-dark);
-      text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px;
-      display: flex; align-items: center; gap: 6px;
+    .store-bar-label {
+      display: flex; align-items: center; gap: 7px;
+      font-size: 0.8rem; font-weight: 700; color: var(--primary);
+      white-space: nowrap;
     }
+    .store-bar select { flex: 1; min-width: 200px; }
 
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px; margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
       box-shadow: var(--shadow);
     }
-    .card-title { font-size: 1rem; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 1rem; font-weight: 800; letter-spacing: -0.015em;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-title svg { color: var(--primary); }
+    .card-subtitle { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
-    .search-wrap { position: relative; margin-bottom: 10px; }
-    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 1rem; opacity: 0.5; pointer-events: none; }
+    /* INPUTS */
+    .search-wrap { position: relative; margin-bottom: 12px; }
+    .search-icon {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      color: var(--muted); pointer-events: none;
+    }
     .search-box {
-      width: 100%; padding: 13px 14px 13px 40px;
+      width: 100%; padding: 13px 16px 13px 42px;
       border: 1.5px solid var(--border); border-radius: 14px;
-      font-size: 0.96rem; background: #f8fafc; color: var(--text);
+      font-size: 0.94rem; font-weight: 500;
+      background: var(--surface-alt); color: var(--text);
       outline: none; transition: 0.15s;
     }
-    .search-box:focus { border-color: var(--primary); background: #fff; box-shadow: 0 0 0 4px rgba(16,185,129,0.12); }
-    select, input:not(.search-box) {
-      width: 100%; padding: 11px 12px;
-      border: 1.5px solid var(--border); border-radius: 12px;
-      font-size: 0.94rem; background: #fff; color: var(--text); outline: none;
+    .search-box:focus {
+      border-color: var(--primary-bright);
+      background: var(--surface);
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.12);
     }
-    select:focus, input:focus { border-color: var(--primary); }
+    select, input:not(.search-box) {
+      width: 100%; padding: 11px 13px;
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      font-size: 0.92rem; font-weight: 500;
+      background: var(--surface); color: var(--text); outline: none;
+      transition: 0.15s;
+    }
+    select:focus, input:focus { border-color: var(--primary-bright); }
 
-    .chips { display: flex; gap: 7px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+    /* CHIPS */
+    .chips {
+      display: flex; gap: 8px; overflow-x: auto;
+      padding: 2px 0 12px; scrollbar-width: none;
+    }
     .chips::-webkit-scrollbar { display: none; }
     .chip {
       white-space: nowrap; padding: 7px 14px; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 700; cursor: pointer;
-      border: 1px solid var(--border); background: #f8fafc; color: var(--muted);
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-secondary);
       transition: 0.15s;
     }
+    .chip:hover { border-color: var(--primary-bright); }
     .chip.active {
       background: var(--primary); color: #fff; border-color: var(--primary);
-      box-shadow: 0 3px 10px rgba(16,185,129,0.28);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
     }
 
+    /* PRODUCT ROWS */
+    .product-list { display: flex; flex-direction: column; gap: 8px; }
     .product-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px; border: 1px solid var(--border); border-radius: 14px;
-      margin-bottom: 8px; background: #fff; transition: 0.12s;
+      padding: 13px 14px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--surface);
+      transition: 0.15s;
     }
-    .product-row:last-child { margin-bottom: 0; }
-    .product-row:hover { border-color: #cbd5e1; }
-    .p-name { font-weight: 800; font-size: 0.96rem; color: var(--text); }
-    .p-meta { font-size: 0.78rem; color: var(--muted); margin-top: 3px; }
+    .product-row:hover {
+      border-color: var(--primary-border);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .product-row.best-deal {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+    .p-info { min-width: 0; flex: 1; }
+    .p-name {
+      font-weight: 700; font-size: 0.93rem; color: var(--text);
+      line-height: 1.3; word-break: break-word;
+    }
+    .p-meta {
+      font-size: 0.76rem; color: var(--muted); margin-top: 4px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    }
     .p-badge {
-      display: inline-block; background: var(--primary-soft); color: var(--primary-dark);
-      padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.7rem; margin-right: 4px;
+      display: inline-flex; align-items: center;
+      background: var(--surface-alt); color: var(--text-secondary);
+      padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 0.68rem;
     }
     .p-dist {
-      display: inline-block; background: #eff6ff; color: var(--accent);
-      padding: 2px 7px; border-radius: 6px; font-weight: 700; font-size: 0.7rem; margin-left: 4px;
+      display: inline-flex; align-items: center;
+      background: var(--accent-soft); color: var(--accent);
+      padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.7rem;
     }
-    .p-price { font-weight: 800; color: var(--primary-dark); font-size: 1rem; text-align: right; line-height: 1.15; }
-    .p-bs { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
+    .p-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+    .p-price {
+      font-weight: 800; color: var(--primary); font-size: 1.02rem;
+      text-align: right; line-height: 1.15; letter-spacing: -0.02em;
+    }
+    .p-bs { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
+    /* BUTTONS */
     .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       border: none; border-radius: 11px; padding: 9px 14px;
-      font-weight: 700; font-size: 0.84rem; cursor: pointer;
+      font-weight: 700; font-size: 0.82rem; cursor: pointer;
       background: var(--primary); color: #fff; transition: 0.15s;
+      white-space: nowrap;
     }
-    .btn:hover { background: var(--primary-dark); }
+    .btn:hover { filter: brightness(1.06); }
+    .btn:active { transform: scale(0.97); }
     .btn-blue { background: var(--accent); }
-    .btn-blue:hover { background: #1d4ed8; }
-    .btn-outline { background: #fff; color: var(--text); border: 1.5px solid var(--border); }
-    .btn-outline:hover { background: #f8fafc; }
+    .btn-outline {
+      background: var(--surface); color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
     .btn-danger { background: var(--danger); }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 10px; }
+
     .qty-ctrl {
       display: flex; align-items: center; gap: 6px;
-      background: #f1f5f9; padding: 4px; border-radius: 10px;
+      background: var(--surface-alt); padding: 4px; border-radius: 11px;
+      border: 1px solid var(--border);
     }
     .qty-ctrl button {
       width: 28px; height: 28px; border-radius: 8px; border: none;
-      background: #fff; color: var(--text); font-weight: 800; cursor: pointer;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      background: var(--surface); color: var(--text); font-weight: 800; cursor: pointer;
+      box-shadow: var(--shadow-sm);
     }
+    .qty-ctrl b { min-width: 18px; text-align: center; font-size: 0.88rem; }
 
-    .empty { text-align: center; padding: 26px 14px; color: var(--muted); }
-    .empty-icon { font-size: 2.2rem; margin-bottom: 6px; }
-    .empty b { color: var(--text); }
+    /* EMPTY STATES */
+    .empty {
+      text-align: center; padding: 36px 20px; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .empty-icon-wrap {
+      width: 56px; height: 56px; border-radius: 18px;
+      background: var(--surface-alt); color: var(--muted);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .empty-title { font-size: 0.98rem; font-weight: 800; color: var(--text); }
+    .empty-desc { font-size: 0.84rem; max-width: 280px; line-height: 1.45; }
 
-    .map-actions { display: flex; gap: 6px; flex-wrap: wrap; }
-    #map { height: 400px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 1; }
-
+    /* MAP */
+    .map-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    #map {
+      height: 410px; border-radius: var(--radius);
+      border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 1;
+    }
     .user-dot {
       width: 16px; height: 16px; border-radius: 50%;
       background: #2563eb; border: 3px solid #fff;
-      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.3);
+      box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.25);
     }
 
+    /* BOTTOM NAV */
     .tabs {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 500;
-      background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-top: 1px solid var(--border);
       display: flex; justify-content: center;
-      box-shadow: 0 -4px 16px rgba(15,23,42,0.05);
     }
-    .tabs-inner { width: 100%; max-width: 760px; display: grid; grid-template-columns: repeat(4, 1fr); padding: 8px 6px 10px; }
+    .tabs-inner {
+      width: 100%; max-width: 780px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 4px; padding: 8px 10px 10px;
+    }
     .tab-btn {
-      background: none; border: none; padding: 6px 4px; font-size: 0.72rem; font-weight: 700;
-      color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px;
-      cursor: pointer; border-radius: 12px; transition: 0.15s;
+      background: none; border: none; padding: 7px 4px;
+      font-size: 0.72rem; font-weight: 700; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; border-radius: 14px; transition: 0.15s;
     }
-    .tab-btn span { font-size: 1.15rem; }
-    .tab-btn.active { color: var(--primary-dark); background: var(--primary-soft); }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--primary); background: var(--primary-soft); }
 
+    /* FAB */
     .fab {
-      position: fixed; right: 18px; bottom: 78px; z-index: 510;
-      width: 56px; height: 56px; border-radius: 50%; border: none;
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #fff; font-size: 1.7rem; font-weight: 700;
-      box-shadow: 0 8px 22px rgba(16,185,129,0.45); cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
+      position: fixed; right: 18px; bottom: 82px; z-index: 510;
+      width: 54px; height: 54px; border-radius: 18px; border: none;
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      box-shadow: 0 10px 26px rgba(5, 150, 105, 0.42);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: 0.15s;
     }
+    .fab:hover { transform: translateY(-2px); }
+    .fab:active { transform: scale(0.95); }
 
+    /* CART BAR */
     .cart-bar {
       position: fixed; left: 50%; transform: translateX(-50%);
-      width: calc(100% - 96px); max-width: 640px;
-      bottom: 80px; z-index: 505;
-      background: #0f172a; color: #fff; border-radius: 16px; padding: 12px 16px;
+      width: calc(100% - 102px); max-width: 620px;
+      bottom: 84px; z-index: 505;
+      background: #0f172a; color: #fff;
+      border-radius: 16px; padding: 12px 16px;
       display: flex; align-items: center; justify-content: space-between;
-      box-shadow: 0 10px 26px rgba(15,23,42,0.3); cursor: pointer;
+      box-shadow: var(--shadow-lg); cursor: pointer;
     }
+    body.dark .cart-bar { background: #1e293b; border: 1px solid #334155; }
 
+    /* MODALS */
     .hidden { display: none !important; }
     .modal-bg {
-      position: fixed; inset: 0; z-index: 900; background: rgba(15,23,42,0.5);
-      backdrop-filter: blur(4px);
+      position: fixed; inset: 0; z-index: 900;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
     .modal {
-      background: #fff; width: 100%; max-width: 420px; border-radius: 20px;
-      padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+      background: var(--surface); color: var(--text);
+      width: 100%; max-width: 420px; border-radius: 22px;
+      padding: 22px; border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
     }
-    .modal h3 { margin-bottom: 12px; font-size: 1.1rem; }
+    .modal h3 { margin-bottom: 14px; font-size: 1.12rem; font-weight: 800; letter-spacing: -0.02em; }
     .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
-    .row-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .field label {
+      display: block; font-size: 0.78rem; font-weight: 700;
+      color: var(--muted); margin-bottom: 5px;
+    }
+    .row-actions { display: flex; gap: 8px; margin-top: 14px; }
     .row-actions .btn { flex: 1; padding: 11px; }
+
+    /* TOAST */
     .toast {
-      position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 950;
-      background: #0f172a; color: #fff; padding: 9px 16px; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
-      white-space: nowrap;
+      position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 950;
+      background: #0f172a; color: #fff;
+      padding: 10px 18px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 700;
+      box-shadow: var(--shadow-lg); white-space: nowrap;
+    }
+    body.dark .toast { background: #e2e8f0; color: #0f172a; }
+
+    @media (max-width: 520px) {
+      .brand-sub { display: none; }
+      .store-bar { flex-direction: column; align-items: stretch; gap: 8px; }
     }
   </style>
 </head>
@@ -218,11 +404,22 @@
 <header>
   <div class="header-inner">
     <div class="brand">
-      <div class="brand-icon">🛒</div>
-      <span>PrecioRuta Mérida</span>
+      <div class="brand-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      </div>
+      <div>
+        PrecioRuta
+        <span class="brand-sub">Mérida • Precios en vivo</span>
+      </div>
     </div>
     <div class="header-actions">
-      <button class="pill" id="btnRate" onclick="openRateModal()">BCV: Bs. --</button>
+      <button class="pill pill-rate" id="btnRate" onclick="openRateModal()">
+        <span class="pill-dot"></span>
+        <span id="rateText">BCV: --</span>
+      </button>
+      <button class="pill pill-icon" onclick="toggleDark()" title="Cambiar tema" id="btnTheme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
       <button class="pill pill-auth" id="btnAuth" onclick="openAuthModal()">Entrar</button>
     </div>
   </div>
@@ -231,14 +428,17 @@
 <div class="container">
   <!-- INICIO: BUSCADOR -->
   <section id="view-search">
-    <div class="hero-card">
-      <div class="hero-label">📍 ¿En qué supermercado estás ahora?</div>
+    <div class="store-bar">
+      <div class="store-bar-label">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Supermercado
+      </div>
       <select id="currentStoreSelect" onchange="renderSearch()"></select>
     </div>
 
     <div class="card">
       <div class="search-wrap">
-        <span class="search-icon">🔍</span>
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input
           type="search"
           id="searchInput"
@@ -247,68 +447,110 @@
           autocorrect="off"
           spellcheck="false"
           class="search-box"
-          placeholder="Buscar producto (ej. Harina PAN, Arroz, Aceite)..."
+          placeholder="Buscar harina, arroz, aceite, café..."
           oninput="renderSearch()"
         />
       </div>
       <div class="chips" id="categoryChips"></div>
-      <div id="searchResults"></div>
+      <div id="searchResults" class="product-list"></div>
     </div>
   </section>
 
   <!-- CARRITO -->
   <section id="view-cart" class="hidden">
     <div class="card">
-      <div class="card-title">🛒 Tu carrito inteligente</div>
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+            Tu carrito inteligente
+          </div>
+          <div class="card-subtitle">Compara el total de tu lista entre supermercados</div>
+        </div>
+        <button class="btn btn-outline btn-sm hidden" id="btnClearCart" onclick="clearCart()">Vaciar</button>
+      </div>
       <div id="cartItems"></div>
     </div>
-    <div class="card">
-      <div class="card-title">📊 Comparativa por supermercado</div>
-      <div id="cartComparison"></div>
+
+    <div class="card hidden" id="cartCompCard">
+      <div class="card-header">
+        <div class="card-title">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          Comparativa por supermercado
+        </div>
+      </div>
+      <div id="cartComparison" class="product-list"></div>
     </div>
   </section>
 
   <!-- MAPA -->
   <section id="view-map" class="hidden">
-    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;">
       <div>
-        <div style="font-weight:800;font-size:0.96rem;">Supermercados en Mérida</div>
-        <div style="font-size:0.8rem;color:var(--muted);" id="mapStatus">Toca un pin para ver el local</div>
+        <div class="card-title" style="font-size:0.96rem;">Supermercados en Mérida</div>
+        <div class="card-subtitle" id="mapStatus">Toca un pin para ver el local</div>
       </div>
       <div class="map-actions">
-        <button class="btn btn-blue" onclick="locateUser(true)">🎯 Mi ubicación</button>
-        <button class="btn btn-outline" id="btnAddStoreMode" onclick="toggleAddStoreMode()">+ Nuevo local</button>
+        <button class="btn btn-blue btn-sm" onclick="locateUser(true)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+          Mi ubicación
+        </button>
+        <button class="btn btn-outline btn-sm" id="btnAddStoreMode" onclick="toggleAddStoreMode()">+ Nuevo local</button>
       </div>
     </div>
     <div id="map"></div>
-    <div class="card" style="margin-top:12px;">
-      <div class="card-title">🏪 Locales registrados</div>
-      <div id="storeListCard"></div>
+    <div class="card" style="margin-top:14px;">
+      <div class="card-header">
+        <div class="card-title">Locales registrados</div>
+      </div>
+      <div id="storeListCard" class="product-list"></div>
     </div>
   </section>
 
   <!-- HISTORIAL -->
   <section id="view-history" class="hidden">
     <div class="card">
-      <div class="card-title">📈 Últimos precios reportados</div>
-      <div id="historyList"></div>
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Últimos precios reportados
+          </div>
+          <div class="card-subtitle">Actualizaciones recientes de la comunidad</div>
+        </div>
+      </div>
+      <div id="historyList" class="product-list"></div>
     </div>
   </section>
 </div>
 
 <div class="cart-bar hidden" id="cartBar" onclick="switchTab('cart')">
-  <div><b id="cartBarCount">0</b> prod. • Mejor: <b id="cartBarTotal">$0.00</b></div>
-  <div style="font-size:0.82rem;color:#6ee7b7;font-weight:700;" id="cartBarBs">Bs. 0.00 →</div>
+  <div style="font-size:0.88rem;"><b id="cartBarCount">0</b> prod. • Mejor: <b id="cartBarTotal">$0.00</b></div>
+  <div style="font-size:0.82rem;color:#34d399;font-weight:700;" id="cartBarBs">Bs. 0.00 →</div>
 </div>
 
-<button class="fab" onclick="openPriceModal()" title="Subir precio">+</button>
+<button class="fab" onclick="openPriceModal()" title="Subir precio">
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+</button>
 
 <nav class="tabs">
   <div class="tabs-inner">
-    <button class="tab-btn active" data-tab="search" onclick="switchTab('search')"><span>🔍</span>Inicio</button>
-    <button class="tab-btn" data-tab="cart" onclick="switchTab('cart')"><span>🛒</span>Carrito</button>
-    <button class="tab-btn" data-tab="map" onclick="switchTab('map')"><span>🗺️</span>Mapa</button>
-    <button class="tab-btn" data-tab="history" onclick="switchTab('history')"><span>📈</span>Historial</button>
+    <button class="tab-btn active" data-tab="search" onclick="switchTab('search')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Inicio
+    </button>
+    <button class="tab-btn" data-tab="cart" onclick="switchTab('cart')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+      Carrito
+    </button>
+    <button class="tab-btn" data-tab="map" onclick="switchTab('map')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+      Mapa
+    </button>
+    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Historial
+    </button>
   </div>
 </nav>
 
@@ -316,7 +558,7 @@
 <div class="modal-bg hidden" id="modalAuth">
   <div class="modal">
     <h3 id="authTitle">Iniciar sesión</h3>
-    <div id="authUserInfo" class="hidden" style="margin-bottom:10px;font-size:0.9rem;padding:10px;background:#f1f5f9;border-radius:10px;"></div>
+    <div id="authUserInfo" class="hidden" style="margin-bottom:10px;font-size:0.88rem;padding:12px;background:var(--surface-alt);border-radius:12px;"></div>
     <div id="authForm">
       <div class="field"><label>Correo electrónico</label><input type="email" id="authEmail" autocomplete="username" placeholder="tu@correo.com" /></div>
       <div class="field"><label>Contraseña (mín. 6 caracteres)</label><input type="password" id="authPass" autocomplete="current-password" placeholder="••••••" /></div>
@@ -335,7 +577,7 @@
 <!-- MODAL SUBIR PRECIO -->
 <div class="modal-bg hidden" id="modalPrice">
   <div class="modal">
-    <h3>Reportar precio en tiempo real</h3>
+    <h3>Reportar precio</h3>
     <div class="field"><label>Supermercado / Local</label><select id="priceStore"></select></div>
     <div class="field"><label>Producto</label><input type="text" id="priceProduct" autocomplete="off" placeholder="Ej: Harina PAN 1kg" /></div>
     <div class="field"><label>Categoría</label>
@@ -370,9 +612,9 @@
 <div class="modal-bg hidden" id="modalRate">
   <div class="modal">
     <h3>Tasa BCV (Bs. por $1)</h3>
-    <div id="rateSourceInfo" style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">Sincronización automática en línea</div>
+    <div id="rateSourceInfo" style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Sincronización automática en línea</div>
     <div class="field"><label>Valor actual</label><input type="number" step="0.01" id="rateInput" /></div>
-    <button class="btn btn-blue" style="width:100%;margin-bottom:8px;" onclick="fetchLiveBCV(true)">🔄 Actualizar tasa BCV en línea</button>
+    <button class="btn btn-blue" style="width:100%;" onclick="fetchLiveBCV(true)">Actualizar tasa BCV en línea</button>
     <div class="row-actions">
       <button class="btn" onclick="submitRate()">Guardar manual</button>
       <button class="btn btn-outline" onclick="closeModals()">Cerrar</button>
@@ -400,6 +642,11 @@
   };
   let map = null, markersLayer = null, userMarker = null, userCircle = null;
 
+  function toggleDark() {
+    const isDark = document.body.classList.toggle('dark');
+    localStorage.setItem('pr_theme', isDark ? 'dark' : 'light');
+  }
+
   function toast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg; el.classList.remove('hidden');
@@ -424,7 +671,6 @@
     return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
   }
 
-  // Consulta automática de la tasa oficial BCV en línea
   async function fetchLiveBCV(showFeedback = false) {
     try {
       const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial', { cache: 'no-store' });
@@ -434,7 +680,7 @@
       if (!isNaN(val) && val > 0) {
         state.bcvRate = val;
         state.rateSource = 'BCV en línea' + (data.fechaActualizacion ? ' (' + new Date(data.fechaActualizacion).toLocaleDateString('es-VE') + ')' : '');
-        document.getElementById('btnRate').textContent = 'BCV: Bs. ' + state.bcvRate.toFixed(2);
+        document.getElementById('rateText').textContent = 'BCV: ' + state.bcvRate.toFixed(2);
         const inp = document.getElementById('rateInput');
         if (inp) inp.value = state.bcvRate.toFixed(2);
         const info = document.getElementById('rateSourceInfo');
@@ -450,6 +696,7 @@
   }
 
   async function init() {
+    if (localStorage.getItem('pr_theme') === 'dark') document.body.classList.add('dark');
     document.getElementById('searchInput').value = '';
     const { data: { session } } = await sb.auth.getSession();
     state.user = session?.user || null;
@@ -457,7 +704,7 @@
     sb.auth.onAuthStateChange((_e, s) => { state.user = s?.user || null; updateAuthUI(); });
 
     await loadAllData();
-    fetchLiveBCV(false); // Actualiza la tasa oficial BCV al abrir
+    fetchLiveBCV(false);
     subscribeRealtime();
     renderChips();
     renderAll();
@@ -465,7 +712,7 @@
 
   function updateAuthUI() {
     const btn = document.getElementById('btnAuth');
-    btn.textContent = state.user ? '👤 ' + state.user.email.split('@')[0] : 'Entrar';
+    btn.textContent = state.user ? state.user.email.split('@')[0] : 'Entrar';
   }
 
   async function loadAllData() {
@@ -479,7 +726,7 @@
     if (setRes.data && !isNaN(parseFloat(setRes.data.value)) && state.rateSource === 'Supabase') {
       state.bcvRate = parseFloat(setRes.data.value);
     }
-    document.getElementById('btnRate').textContent = 'BCV: Bs. ' + state.bcvRate.toFixed(2);
+    document.getElementById('rateText').textContent = 'BCV: ' + state.bcvRate.toFixed(2);
     populateStoreSelects();
   }
 
@@ -528,8 +775,11 @@
     const el = document.getElementById('searchResults');
     if (!items.length) {
       el.innerHTML = `<div class="empty">
-        <div class="empty-icon">🏷️</div>
-        <div><b>No hay productos todavía</b><br>Pulsa el botón verde <b>+</b> para subir el primer precio en tiempo real.</div>
+        <div class="empty-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="empty-title">Sin resultados</div>
+        <div class="empty-desc">No encontramos productos con ese filtro. Pulsa el botón <b>+</b> para reportar un precio.</div>
       </div>`;
       return;
     }
@@ -541,22 +791,22 @@
 
       const displayPrice = (selStore !== 'all' && item.byStore[selStore] != null) ? item.byStore[selStore] : bestPrice;
       const displayLabel = (selStore !== 'all' && item.byStore[selStore] != null)
-        ? `En ${getStoreName(selStore)}`
-        : `Más barato en ${getStoreName(bestStore)}`;
+        ? getStoreName(selStore)
+        : `Mejor precio: ${getStoreName(bestStore)}`;
       const key = item.name.toLowerCase();
       const qty = state.cart[key] || 0;
 
       return `
         <div class="product-row">
-          <div>
+          <div class="p-info">
             <div class="p-name">${item.name}</div>
-            <div class="p-meta"><span class="p-badge">${item.category}</span>${displayLabel}</div>
+            <div class="p-meta"><span class="p-badge">${item.category}</span><span>${displayLabel}</span></div>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;">
+          <div class="p-right">
             <div class="p-price">${fmtUsd(displayPrice)}<div class="p-bs">${fmtBs(displayPrice)}</div></div>
             ${qty > 0
               ? `<div class="qty-ctrl"><button onclick="chgCart('${key.replace(/'/g,"\\'")}',-1)">−</button><b>${qty}</b><button onclick="chgCart('${key.replace(/'/g,"\\'")}',1)">+</button></div>`
-              : `<button class="btn" onclick="chgCart('${key.replace(/'/g,"\\'")}',1)">+ Agregar</button>`}
+              : `<button class="btn btn-sm" onclick="chgCart('${key.replace(/'/g,"\\'")}',1)">+ Agregar</button>`}
           </div>
         </div>`;
     }).join('');
@@ -565,6 +815,11 @@
   function chgCart(key, delta) {
     const next = (state.cart[key] || 0) + delta;
     if (next <= 0) delete state.cart[key]; else state.cart[key] = next;
+    saveCart(); renderSearch(); renderCart(); updateCartBar();
+  }
+
+  function clearCart() {
+    state.cart = {};
     saveCart(); renderSearch(); renderCart(); updateCartBar();
   }
 
@@ -589,24 +844,37 @@
     const keys = Object.keys(state.cart);
     const products = getLatestByProduct();
     const itemsEl = document.getElementById('cartItems');
+    const compCard = document.getElementById('cartCompCard');
     const compEl = document.getElementById('cartComparison');
+    const clearBtn = document.getElementById('btnClearCart');
 
     if (!keys.length) {
-      itemsEl.innerHTML = `<div class="empty"><div class="empty-icon">🛒</div>Tu carrito está vacío. Agrega productos desde <b>Inicio</b>.</div>`;
-      compEl.innerHTML = '';
+      compCard.classList.add('hidden');
+      clearBtn.classList.add('hidden');
+      itemsEl.innerHTML = `<div class="empty">
+        <div class="empty-icon-wrap">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        </div>
+        <div class="empty-title">Tu carrito está vacío</div>
+        <div class="empty-desc">Agrega productos desde Inicio para descubrir en qué supermercado te sale más barato.</div>
+        <button class="btn" style="margin-top:6px;" onclick="switchTab('search')">Buscar productos</button>
+      </div>`;
       return;
     }
 
-    itemsEl.innerHTML = keys.map(k => {
+    compCard.classList.remove('hidden');
+    clearBtn.classList.remove('hidden');
+
+    itemsEl.innerHTML = `<div class="product-list">` + keys.map(k => {
       const p = products.find(x => x.name.toLowerCase() === k);
       const name = p ? p.name : k;
       const qty = state.cart[k];
       const best = p ? Math.min(...Object.values(p.byStore)) : 0;
       return `<div class="product-row">
-        <div><div class="p-name">${name}</div><div class="p-meta">Mejor: ${fmtUsd(best)} c/u</div></div>
+        <div class="p-info"><div class="p-name">${name}</div><div class="p-meta">Mejor precio: ${fmtUsd(best)} c/u</div></div>
         <div class="qty-ctrl"><button onclick="chgCart('${k.replace(/'/g,"\\'")}',-1)">−</button><b>${qty}</b><button onclick="chgCart('${k.replace(/'/g,"\\'")}',1)">+</button></div>
       </div>`;
-    }).join('');
+    }).join('') + `</div>`;
 
     const storeTotals = state.stores.map(s => {
       let total = 0, found = 0;
@@ -619,21 +887,27 @@
 
     compEl.innerHTML = storeTotals.length
       ? storeTotals.map((s, i) => `
-        <div class="product-row">
-          <div><div class="p-name">${i === 0 ? '🏆 ' : ''}${s.name}</div><div class="p-meta">${s.found}/${keys.length} productos disponibles</div></div>
+        <div class="product-row ${i === 0 ? 'best-deal' : ''}">
+          <div class="p-info">
+            <div class="p-name">${s.name} ${i === 0 ? '<span class="p-badge" style="background:var(--primary);color:#fff;margin-left:4px;">Mejor opción</span>' : ''}</div>
+            <div class="p-meta">${s.found} de ${keys.length} productos disponibles</div>
+          </div>
           <div class="p-price">${fmtUsd(s.total)}<div class="p-bs">${fmtBs(s.total)}</div></div>
         </div>`).join('')
-      : `<div class="empty">No hay precios suficientes para comparar todavía.</div>`;
+      : `<div class="empty"><div class="empty-desc">No hay precios suficientes para comparar todavía.</div></div>`;
   }
 
   function renderHistory() {
     const el = document.getElementById('historyList');
-    if (!state.prices.length) { el.innerHTML = `<div class="empty"><div class="empty-icon">📈</div>Sin reportes aún.</div>`; return; }
+    if (!state.prices.length) {
+      el.innerHTML = `<div class="empty"><div class="empty-title">Sin reportes aún</div></div>`;
+      return;
+    }
     el.innerHTML = state.prices.slice(0, 40).map(p => `
       <div class="product-row">
-        <div>
+        <div class="p-info">
           <div class="p-name">${p.product_name}</div>
-          <div class="p-meta">${getStoreName(p.store_id)} • ${new Date(p.created_at).toLocaleString('es-VE')}</div>
+          <div class="p-meta"><span class="p-badge">${getStoreName(p.store_id)}</span><span>${new Date(p.created_at).toLocaleString('es-VE')}</span></div>
         </div>
         <div class="p-price">${fmtUsd(p.price_usd)}<div class="p-bs">${fmtBs(p.price_usd)}</div></div>
       </div>`).join('');
@@ -673,7 +947,7 @@
           if (userCircle) map.removeLayer(userCircle);
           userMarker = L.marker([lat, lng], {
             icon: L.divIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] })
-          }).addTo(map).bindPopup('<b>📍 Estás aquí</b>');
+          }).addTo(map).bindPopup('<b>Estás aquí</b>');
           userCircle = L.circle([lat, lng], { radius: Math.min(accuracy, 200), color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.12, weight: 1 }).addTo(map);
           if (centerMap) map.setView([lat, lng], 15);
         }
@@ -681,7 +955,7 @@
         renderMapMarkers();
         if (centerMap) toast('Ubicación encontrada');
       },
-      (err) => {
+      () => {
         if (status) status.textContent = 'Activa el permiso de ubicación para verte en el mapa';
         if (centerMap) toast('Permite el acceso a tu ubicación en el navegador');
       },
@@ -709,20 +983,19 @@
     document.getElementById('storeListCard').innerHTML = list.length
       ? list.map(s => `
         <div class="product-row" style="cursor:pointer;" onclick="if(map){map.setView([${s.lat},${s.lng}],16);}">
-          <div>
-            <div class="p-name">${s.name}${s.dist != null ? `<span class="p-dist">${fmtDist(s.dist)}</span>` : ''}</div>
+          <div class="p-info">
+            <div class="p-name">${s.name} ${s.dist != null ? `<span class="p-dist">${fmtDist(s.dist)}</span>` : ''}</div>
             <div class="p-meta">${s.address || 'Mérida'}</div>
           </div>
-          <span style="font-size:0.8rem;color:var(--primary-dark);font-weight:700;">Ver →</span>
+          <span style="font-size:0.8rem;color:var(--primary);font-weight:700;">Ver →</span>
         </div>`).join('')
-      : `<div class="empty">No hay locales aún. Pulsa <b>+ Nuevo local</b> y toca el mapa.</div>`;
+      : `<div class="empty"><div class="empty-desc">No hay locales aún. Pulsa <b>+ Nuevo local</b> y toca el mapa.</div></div>`;
   }
 
   function toggleAddStoreMode() {
     state.addingStore = !state.addingStore;
     const btn = document.getElementById('btnAddStoreMode');
     btn.textContent = state.addingStore ? 'Toca el mapa...' : '+ Nuevo local';
-    btn.classList.toggle('btn', state.addingStore);
     btn.classList.toggle('btn-outline', !state.addingStore);
   }
 
