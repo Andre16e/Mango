@@ -75,7 +75,7 @@
       padding: 12px 16px;
     }
     .header-inner {
-      max-width: 900px; margin: 0 auto;
+      max-width: 960px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
     .brand {
@@ -94,7 +94,7 @@
     }
     .header-actions { display: flex; align-items: center; gap: 8px; }
 
-    .container { max-width: 900px; margin: 0 auto; padding: 20px 16px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
 
     .stats-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
@@ -122,7 +122,12 @@
     .card-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.015em; }
     .card-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
 
-    .item-list { display: flex; flex-direction: column; gap: 8px; }
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px; margin-bottom: 12px;
+    }
+
+    .item-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
     .item-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 12px 14px; border: 1px solid var(--border);
@@ -131,7 +136,7 @@
     .item-info { min-width: 200px; flex: 1; }
     .item-name { font-weight: 700; font-size: 0.92rem; }
     .item-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; }
-    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 
     .badge {
       display: inline-flex; align-items: center; padding: 2px 8px;
@@ -180,7 +185,7 @@
     .unify-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
 
     .unify-controls {
-      display: grid; grid-template-columns: 1fr 160px auto; gap: 8px; align-items: center;
+      display: grid; grid-template-columns: 1fr 180px auto; gap: 8px; align-items: center;
     }
     @media (max-width: 640px) {
       .unify-controls { grid-template-columns: 1fr; }
@@ -270,12 +275,63 @@
       <div id="pendingPricesList" class="item-list"></div>
     </div>
 
+    <!-- GESTIONAR / AÑADIR LOCALES -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🏪 Gestionar supermercados</div>
+          <div class="card-sub">Añade nuevos locales o elimina locales existentes</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <input type="text" id="newStoreName" placeholder="Nombre del local (ej: Garzón Las Américas)" />
+        <input type="text" id="newStoreAddress" placeholder="Dirección / Sector" />
+        <input type="number" step="any" id="newStoreLat" placeholder="Latitud (ej: 8.5912)" />
+        <input type="number" step="any" id="newStoreLng" placeholder="Longitud (ej: -71.1585)" />
+      </div>
+      <button class="btn btn-success" style="margin-bottom:14px;" onclick="addStore()">+ Añadir local</button>
+      <div id="allStoresList" class="item-list"></div>
+    </div>
+
+    <!-- GESTIONAR / AÑADIR PRODUCTOS Y PRECIOS -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🛒 Añadir y gestionar productos / precios</div>
+          <div class="card-sub">Agrega un precio aprobado manualmente, busca, edita o elimina registros</div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <select id="newPriceStore"></select>
+        <input type="text" id="newPriceName" placeholder="Nombre del producto" />
+        <select id="newPriceCat">
+          <option value="Alimentos">Alimentos</option>
+          <option value="Bebidas">Bebidas</option>
+          <option value="Lácteos">Lácteos</option>
+          <option value="Limpieza">Limpieza</option>
+          <option value="Higiene">Higiene</option>
+          <option value="Otros">Otros</option>
+        </select>
+        <input type="number" step="0.01" min="0" id="newPriceUsd" placeholder="Precio USD (ej: 1.25)" />
+      </div>
+      <button class="btn btn-success" style="margin-bottom:14px;" onclick="addPrice()">+ Añadir precio</button>
+
+      <input
+        type="search"
+        id="priceSearch"
+        placeholder="Buscar producto o supermercado para editar/borrar..."
+        oninput="renderAllPrices()"
+        style="margin-bottom:10px;"
+      />
+      <div id="allPricesList" class="item-list"></div>
+    </div>
+
     <!-- UNIFICAR NOMBRES DE PRODUCTOS -->
     <div class="card" id="unifyCard">
       <div class="card-header">
         <div>
           <div class="card-title">🔗 Unificar nombres de productos</div>
-          <div class="card-sub">Selecciona 2 o más nombres que sean el mismo producto para unificarlos y comparar sus precios.</div>
+          <div class="card-sub">Selecciona 2 o más nombres que sean el mismo producto para unificarlos y eliminar duplicados viejos por local.</div>
         </div>
         <span class="badge badge-cat" id="unifySelectedCount">0 seleccionados</span>
       </div>
@@ -337,7 +393,7 @@
     el.textContent = msg;
     el.classList.remove('hidden');
     clearTimeout(window._t);
-    window._t = setTimeout(() => el.classList.add('hidden'), 3000);
+    window._t = setTimeout(() => el.classList.add('hidden'), 3200);
   }
 
   function getStoreName(id) {
@@ -392,7 +448,10 @@
     prices = prRes.data || [];
 
     renderPendingStores();
+    renderAllStores();
+    renderStoreSelect();
     renderPendingPrices();
+    renderAllPrices();
     buildUnifyGroups();
     updateStats();
   }
@@ -406,6 +465,7 @@
     document.getElementById('statTotalPrices').textContent = prices.length;
   }
 
+  // ---- LOCALES ----
   function renderPendingStores() {
     const el = document.getElementById('pendingStoresList');
     const pending = stores.filter(s => (s.status || 'aprobado') === 'pendiente');
@@ -430,6 +490,68 @@
     `).join('');
   }
 
+  function renderAllStores() {
+    const el = document.getElementById('allStoresList');
+    if (!stores.length) {
+      el.innerHTML = '<div class="empty">No hay locales registrados.</div>';
+      return;
+    }
+    el.innerHTML = stores.map(s => {
+      const badge = (s.status || 'aprobado') === 'aprobado'
+        ? '<span class="badge badge-ok">Aprobado</span>'
+        : '<span class="badge badge-pending">Pendiente</span>';
+      return `
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-name">${s.name} ${badge}</div>
+            <div class="item-meta">
+              <span>${s.address || 'Sin dirección'}</span>
+              <span>GPS: ${Number(s.lat || 0).toFixed(5)}, ${Number(s.lng || 0).toFixed(5)}</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            ${(s.status || 'aprobado') !== 'aprobado' ? `<button class="btn btn-success btn-sm" onclick="updateStoreStatus('${s.id}', 'aprobado')">Aprobar</button>` : ''}
+            <button class="btn btn-danger btn-sm" onclick="deleteStore('${s.id}')">Eliminar</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderStoreSelect() {
+    const sel = document.getElementById('newPriceStore');
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Selecciona un local...</option>' +
+      stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+    if (current) sel.value = current;
+  }
+
+  async function addStore() {
+    const name = document.getElementById('newStoreName').value.trim();
+    const address = document.getElementById('newStoreAddress').value.trim();
+    const lat = parseFloat(document.getElementById('newStoreLat').value);
+    const lng = parseFloat(document.getElementById('newStoreLng').value);
+
+    if (!name) return toast('Escribe el nombre del local');
+    const payload = {
+      name,
+      address: address || null,
+      lat: isNaN(lat) ? 0 : lat,
+      lng: isNaN(lng) ? 0 : lng,
+      status: 'aprobado'
+    };
+
+    const { error } = await sb.from('stores').insert(payload);
+    if (error) return toast('Error al añadir local: ' + error.message);
+
+    document.getElementById('newStoreName').value = '';
+    document.getElementById('newStoreAddress').value = '';
+    document.getElementById('newStoreLat').value = '';
+    document.getElementById('newStoreLng').value = '';
+    toast('Local añadido correctamente');
+    await loadAdminData();
+  }
+
   async function updateStoreStatus(id, status) {
     const { error } = await sb.from('stores').update({ status }).eq('id', id);
     if (error) return toast('Error: ' + error.message);
@@ -445,6 +567,7 @@
     await loadAdminData();
   }
 
+  // ---- PRECIOS / PRODUCTOS ----
   function renderPendingPrices() {
     const el = document.getElementById('pendingPricesList');
     const pending = prices.filter(p => p.status === 'pendiente');
@@ -465,15 +588,94 @@
         <div class="item-actions">
           <button class="btn btn-success btn-sm" onclick="updatePriceStatus('${p.id}', 'aprobado')">Aprobar</button>
           <button class="btn btn-danger btn-sm" onclick="updatePriceStatus('${p.id}', 'falso')">Rechazar</button>
+          <button class="btn btn-outline btn-sm" onclick="deletePrice('${p.id}')">Borrar</button>
         </div>
       </div>
     `).join('');
+  }
+
+  function renderAllPrices() {
+    const el = document.getElementById('allPricesList');
+    const q = (document.getElementById('priceSearch').value || '').toLowerCase().trim();
+    const list = prices.filter(p => {
+      if (!q) return true;
+      const storeName = getStoreName(p.store_id).toLowerCase();
+      return (p.product_name || '').toLowerCase().includes(q) || storeName.includes(q);
+    }).slice(0, 120);
+
+    if (!list.length) {
+      el.innerHTML = '<div class="empty">No se encontraron productos.</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(p => `
+      <div class="item-row">
+        <div class="item-info">
+          <div class="item-name">${p.product_name} <span class="badge badge-cat">${p.category || 'Otros'}</span></div>
+          <div class="item-meta">
+            <span><b>${getStoreName(p.store_id)}</b></span>
+            <span>$${Number(p.price_usd).toFixed(2)}</span>
+            <span>${p.status || 'aprobado'}</span>
+          </div>
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-outline btn-sm" onclick="editPriceValue('${p.id}', ${Number(p.price_usd)})">Editar $</button>
+          <button class="btn btn-danger btn-sm" onclick="deletePrice('${p.id}')">Borrar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  async function addPrice() {
+    const store_id = document.getElementById('newPriceStore').value;
+    const product_name = document.getElementById('newPriceName').value.trim();
+    const category = document.getElementById('newPriceCat').value;
+    const price_usd = parseFloat(document.getElementById('newPriceUsd').value);
+
+    if (!store_id) return toast('Selecciona un supermercado');
+    if (!product_name) return toast('Escribe el nombre del producto');
+    if (isNaN(price_usd) || price_usd <= 0) return toast('Ingresa un precio válido');
+
+    const { error } = await sb.from('prices').insert({
+      store_id,
+      product_name,
+      category,
+      price_usd,
+      status: 'aprobado'
+    });
+
+    if (error) return toast('Error al añadir precio: ' + error.message);
+
+    document.getElementById('newPriceName').value = '';
+    document.getElementById('newPriceUsd').value = '';
+    toast('Producto añadido correctamente');
+    await loadAdminData();
+  }
+
+  async function editPriceValue(id, currentPrice) {
+    const val = prompt('Nuevo precio en USD:', currentPrice.toFixed(2));
+    if (val === null) return;
+    const num = parseFloat(val);
+    if (isNaN(num) || num <= 0) return toast('Precio inválido');
+
+    const { error } = await sb.from('prices').update({ price_usd: num }).eq('id', id);
+    if (error) return toast('Error al actualizar precio: ' + error.message);
+    toast('Precio actualizado a $' + num.toFixed(2));
+    await loadAdminData();
   }
 
   async function updatePriceStatus(id, status) {
     const { error } = await sb.from('prices').update({ status }).eq('id', id);
     if (error) return toast('Error: ' + error.message);
     toast('Precio marcado como: ' + status);
+    await loadAdminData();
+  }
+
+  async function deletePrice(id) {
+    if (!confirm('¿Eliminar este precio permanentemente?')) return;
+    const { error } = await sb.from('prices').delete().eq('id', id);
+    if (error) return toast('Error al borrar: ' + error.message);
+    toast('Precio eliminado');
     await loadAdminData();
   }
 
@@ -550,22 +752,63 @@
       return toast('Escribe el nombre final unificado');
     }
 
-    const ok = confirm(`¿Unificar ${names.length} nombres en "${newName}"?\n\n- ${names.join('\n- ')}`);
+    const ok = confirm(
+      `¿Unificar ${names.length} nombres en "${newName}"?\n` +
+      `(Si un supermercado tiene varios registros, se dejará solo el más reciente)\n\n- ${names.join('\n- ')}`
+    );
     if (!ok) return;
 
     const payload = { product_name: newName };
     if (newCat) payload.category = newCat;
 
-    const { error } = await sb
+    const { error: updErr } = await sb
       .from('prices')
       .update(payload)
       .in('product_name', names);
 
-    if (error) {
-      return toast('Error al unificar: ' + error.message);
+    if (updErr) {
+      return toast('Error al unificar: ' + updErr.message);
     }
 
-    toast(`Unificados en "${newName}"`);
+    const { data: rows, error: selErr } = await sb
+      .from('prices')
+      .select('id, store_id, created_at')
+      .eq('product_name', newName)
+      .order('created_at', { ascending: false });
+
+    if (selErr) {
+      toast('Unificado, pero error al revisar duplicados: ' + selErr.message);
+      clearUnifySelection();
+      await loadAdminData();
+      return;
+    }
+
+    const seenStores = new Set();
+    const idsToDelete = [];
+
+    for (const r of (rows || [])) {
+      if (seenStores.has(r.store_id)) {
+        idsToDelete.push(r.id);
+      } else {
+        seenStores.add(r.store_id);
+      }
+    }
+
+    if (idsToDelete.length > 0) {
+      const { error: delErr } = await sb
+        .from('prices')
+        .delete()
+        .in('id', idsToDelete);
+
+      if (delErr) {
+        toast('Unificado, pero no se pudieron borrar duplicados: ' + delErr.message);
+      } else {
+        toast(`Unificados en "${newName}" • ${idsToDelete.length} duplicado(s) eliminado(s)`);
+      }
+    } else {
+      toast(`Unificados en "${newName}"`);
+    }
+
     clearUnifySelection();
     await loadAdminData();
   }
