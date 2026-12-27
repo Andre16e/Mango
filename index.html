@@ -636,7 +636,7 @@
   <div style="font-size:0.82rem;color:#fdba74;font-weight:700;" id="cartBarBs">Bs. 0.00 →</div>
 </div>
 
-<button class="fab" onclick="openPriceModal()" title="Subir precio">
+<button class="fab" onclick="openAddMenu()" title="Agregar">
   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
 </button>
 
@@ -660,6 +660,22 @@
     </button>
   </div>
 </nav>
+
+<!-- MODAL ELEGIR QUÉ AGREGAR -->
+<div class="modal-bg hidden" id="modalAddMenu">
+  <div class="modal">
+    <h3>¿Qué deseas agregar?</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <button class="btn" style="padding:12px;" onclick="closeModals();openPriceModal()">
+        Reportar precio / producto
+      </button>
+      <button class="btn btn-blue" style="padding:12px;" onclick="closeModals();openNewStoreModal()">
+        Añadir local y ubicación exacta
+      </button>
+      <button class="btn btn-outline" onclick="closeModals()">Cancelar</button>
+    </div>
+  </div>
+</div>
 
 <!-- MODAL AUTH -->
 <div class="modal-bg hidden" id="modalAuth">
@@ -706,10 +722,17 @@
 <!-- MODAL NUEVO LOCAL -->
 <div class="modal-bg hidden" id="modalStore">
   <div class="modal">
-    <h3>Agregar nuevo local</h3>
+    <h3>Añadir local y ubicación exacta</h3>
     <p style="font-size:0.78rem;color:var(--muted);margin:-6px 0 12px;">Lo verás solo tú hasta que el administrador lo apruebe para todos.</p>
     <div class="field"><label>Nombre</label><input type="text" id="storeName" placeholder="Ej: Supermercado El Llano" /></div>
     <div class="field"><label>Dirección / Referencia</label><input type="text" id="storeAddr" placeholder="Ej: Av. Tulio Febres" /></div>
+    <div class="field">
+      <label>Ubicación exacta</label>
+      <button type="button" class="btn btn-blue btn-sm" style="width:100%;" onclick="useExactGpsForStore()">
+        Usar mi ubicación exacta (GPS)
+      </button>
+      <div id="storeCoordsPreview" style="font-size:0.74rem;color:var(--muted);margin-top:6px;">Sin ubicación seleccionada</div>
+    </div>
     <input type="hidden" id="storeLat" /><input type="hidden" id="storeLng" />
     <div class="row-actions">
       <button class="btn" onclick="submitStore()">Enviar local</button>
@@ -773,6 +796,38 @@
   function fmtBs(v) { return 'Bs. ' + (Number(v || 0) * state.bcvRate).toFixed(2); }
   function saveCart() { localStorage.setItem('pr_cart', JSON.stringify(state.cart)); }
   function closeModals() { document.querySelectorAll('.modal-bg').forEach(m => m.classList.add('hidden')); }
+
+  function openAddMenu() {
+    if (!state.user) { toast('Inicia sesión para agregar datos'); openAuthModal(); return; }
+    document.getElementById('modalAddMenu').classList.remove('hidden');
+  }
+
+  function openNewStoreModal() {
+    document.getElementById('storeLat').value = '';
+    document.getElementById('storeLng').value = '';
+    document.getElementById('storeCoordsPreview').textContent = 'Sin ubicación seleccionada';
+    document.getElementById('modalStore').classList.remove('hidden');
+  }
+
+  function useExactGpsForStore() {
+    if (!navigator.geolocation) return toast('Tu navegador no soporta GPS');
+    const preview = document.getElementById('storeCoordsPreview');
+    preview.textContent = 'Obteniendo ubicación exacta...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const { latitude: lat, longitude: lng } = pos.coords;
+        document.getElementById('storeLat').value = lat;
+        document.getElementById('storeLng').value = lng;
+        preview.textContent = `Ubicación lista: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+        toast('Ubicación exacta capturada');
+      },
+      () => {
+        preview.textContent = 'No se pudo obtener el GPS';
+        toast('Activa el permiso de ubicación en tu navegador');
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
 
   function calcDistanceKm(lat1, lon1, lat2, lon2) {
     const R = 6371;
@@ -878,7 +933,7 @@
       return `<option value="${s.id}">${s.name}${tag}</option>`;
     }).join('');
     document.getElementById('currentStoreSelect').innerHTML = `<option value="all">Todos los supermercados</option>` + opts;
-    document.getElementById('priceStore').innerHTML = opts || `<option value="">Primero crea un local en el Mapa</option>`;
+    document.getElementById('priceStore').innerHTML = opts || `<option value="">Primero añade un local</option>`;
 
     if (state.stores.length >= 2) {
       if (!state.vsStoreA || !state.stores.some(s => s.id === state.vsStoreA)) state.vsStoreA = state.stores[0].id;
@@ -1238,6 +1293,7 @@
       if (!state.user) { toast('Inicia sesión para agregar locales'); openAuthModal(); return; }
       document.getElementById('storeLat').value = e.latlng.lat;
       document.getElementById('storeLng').value = e.latlng.lng;
+      document.getElementById('storeCoordsPreview').textContent = `Ubicación del mapa: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
       document.getElementById('modalStore').classList.remove('hidden');
       toggleAddStoreMode();
     });
@@ -1312,7 +1368,7 @@
               <span style="font-size:0.8rem;color:var(--primary);font-weight:700;">Ver →</span>
             </div>`;
         }).join('')
-      : `<div class="empty"><div class="empty-desc">No hay locales aún. Pulsa <b>+ Nuevo local</b> y toca el mapa.</div></div>`;
+      : `<div class="empty"><div class="empty-desc">No hay locales aún. Pulsa <b>+</b> para añadir uno con ubicación exacta.</div></div>`;
   }
 
   function toggleAddStoreMode() {
@@ -1394,6 +1450,7 @@
     const lat = parseFloat(document.getElementById('storeLat').value);
     const lng = parseFloat(document.getElementById('storeLng').value);
     if (!name) return toast('Escribe el nombre del local');
+    if (isNaN(lat) || isNaN(lng)) return toast('Captura tu ubicación GPS o toca el mapa primero');
     const { error } = await sb.from('stores').insert({
       name,
       address,
@@ -1405,6 +1462,9 @@
     if (error) return toast('Error: ' + error.message);
     document.getElementById('storeName').value = '';
     document.getElementById('storeAddr').value = '';
+    document.getElementById('storeLat').value = '';
+    document.getElementById('storeLng').value = '';
+    document.getElementById('storeCoordsPreview').textContent = 'Sin ubicación seleccionada';
     toast('Local enviado. Lo verás localmente hasta su aprobación');
     closeModals();
     await loadAllData(); renderAll();
