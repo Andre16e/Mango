@@ -318,6 +318,12 @@
       </div>
       <input type="search" id="storeSearch" placeholder="Buscar local o dirección..." style="max-width:260px;" oninput="renderStores()" />
     </div>
+    <div class="filter-bar">
+      <button class="chip active" data-store-filter="todos" onclick="setStoreFilter('todos')">Todos</button>
+      <button class="chip" data-store-filter="pendiente" onclick="setStoreFilter('pendiente')">Pendientes</button>
+      <button class="chip" data-store-filter="aprobado" onclick="setStoreFilter('aprobado')">Aprobados</button>
+      <button class="chip" data-store-filter="rechazado" onclick="setStoreFilter('rechazado')">Rechazados</button>
+    </div>
     <div class="list" id="storesList"></div>
   </div>
 
@@ -398,6 +404,7 @@
     user: null,
     stores: [],
     prices: [],
+    storeFilter: 'todos',
     filter: 'todos',
     bcvRate: 948.97
   };
@@ -492,6 +499,12 @@
     document.getElementById('statStores').textContent = state.stores.length;
   }
 
+  function setStoreFilter(f) {
+    state.storeFilter = f;
+    document.querySelectorAll('[data-store-filter]').forEach(c => c.classList.toggle('active', c.dataset.storeFilter === f));
+    renderStores();
+  }
+
   function renderStores() {
     const q = (document.getElementById('storeSearch').value || '').toLowerCase().trim();
     let list = [...state.stores].sort((a, b) => {
@@ -499,6 +512,9 @@
       const bP = (b.status === 'pendiente') ? 0 : 1;
       return aP - bP;
     });
+    if (state.storeFilter !== 'todos') {
+      list = list.filter(s => (s.status || 'aprobado') === state.storeFilter);
+    }
     if (q) {
       list = list.filter(s =>
         (s.name || '').toLowerCase().includes(q) ||
@@ -587,7 +603,7 @@
 
   function setFilter(f) {
     state.filter = f;
-    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+    document.querySelectorAll('[data-filter]').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
     renderPrices();
   }
 
