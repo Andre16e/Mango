@@ -23,6 +23,7 @@
       --danger: #dc2626;
       --danger-soft: #fee2e2;
       --accent: #2563eb;
+      --accent-soft: #eff6ff;
       --radius: 18px;
       --shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.08);
     }
@@ -36,7 +37,7 @@
       box-shadow: 0 4px 18px rgba(15, 23, 42, 0.2);
     }
     .header-inner {
-      max-width: 900px; margin: 0 auto;
+      max-width: 920px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     }
     .brand { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
@@ -56,11 +57,12 @@
       background: var(--primary); color: #fff; transition: 0.15s;
     }
     .btn:hover { filter: brightness(1.08); }
+    .btn-blue { background: var(--accent); }
     .btn-danger { background: var(--danger); }
     .btn-outline { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
     .btn-sm { padding: 7px 11px; font-size: 0.78rem; }
 
-    .container { max-width: 900px; margin: 0 auto; padding: 18px 16px; }
+    .container { max-width: 920px; margin: 0 auto; padding: 18px 16px; }
 
     .stats {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -101,10 +103,11 @@
     .b-ok { background: var(--primary-soft); color: var(--primary); }
     .b-pend { background: var(--warn-soft); color: var(--warn); }
     .b-fake { background: var(--danger-soft); color: var(--danger); }
+    .b-user { background: var(--accent-soft); color: var(--accent); }
     .price-box { text-align: right; flex-shrink: 0; }
     .price-usd { font-weight: 800; font-size: 1.05rem; color: var(--primary); }
     .price-bs { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 
     .login-box { max-width: 380px; margin: 60px auto; }
     .field { margin-bottom: 12px; }
@@ -160,7 +163,7 @@
   <!-- LOGIN -->
   <div id="loginView" class="card login-box">
     <h2 style="margin-bottom:6px;font-size:1.2rem;">Acceso Administrador</h2>
-    <p style="font-size:0.84rem;color:var(--muted);margin-bottom:16px;">Inicia sesión para gestionar y verificar los precios.</p>
+    <p style="font-size:0.84rem;color:var(--muted);margin-bottom:16px;">Inicia sesión para gestionar, corregir y verificar los precios.</p>
     <div class="field"><label>Correo electrónico</label><input type="email" id="email" placeholder="elvisramo1@gmail.com" /></div>
     <div class="field"><label>Contraseña</label><input type="password" id="pass" placeholder="••••••" /></div>
     <button class="btn" style="width:100%;padding:12px;" onclick="doLogin()">Entrar al panel</button>
@@ -189,7 +192,7 @@
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
-        <h3 style="font-size:1rem;font-weight:800;">Balance y verificación de precios</h3>
+        <h3 style="font-size:1rem;font-weight:800;">Balance, corrección y verificación</h3>
         <div style="display:flex;gap:8px;">
           <button class="btn btn-sm" onclick="openAddPriceModal()">+ Subir precio</button>
           <button class="btn btn-outline btn-sm" onclick="loadData()">↻ Actualizar</button>
@@ -201,11 +204,12 @@
   </div>
 </div>
 
-<!-- MODAL SUBIR PRECIO (ADMIN) -->
-<div class="modal-bg hidden" id="modalAddPrice">
+<!-- MODAL SUBIR / EDITAR PRECIO -->
+<div class="modal-bg hidden" id="modalPrice">
   <div class="modal">
-    <h3>Subir precio aprobado</h3>
-    <p class="modal-sub">Se publicará directamente como <b>Aprobado</b> en la vista de usuarios.</p>
+    <h3 id="modalTitle">Subir precio aprobado</h3>
+    <p class="modal-sub" id="modalSub">Se publicará directamente como <b>Aprobado</b> en la vista de usuarios.</p>
+    <input type="hidden" id="editId" />
     <div class="field">
       <label>Supermercado / Local</label>
       <select id="apStore"></select>
@@ -235,10 +239,18 @@
         <input type="number" step="0.01" id="apBs" placeholder="1186.21" oninput="syncFromBs()" />
       </div>
     </div>
+    <div class="field" id="statusField">
+      <label>Estado del reporte</label>
+      <select id="apStatus">
+        <option value="aprobado">Verdadero / Aprobado</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="falso">Falso</option>
+      </select>
+    </div>
     <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;" id="apRateHint">Tasa BCV usada: --</div>
     <div class="modal-actions">
-      <button class="btn" onclick="submitAdminPrice()">Publicar precio</button>
-      <button class="btn btn-outline" onclick="closeAddPriceModal()">Cancelar</button>
+      <button class="btn" id="btnSavePrice" onclick="savePrice()">Publicar precio</button>
+      <button class="btn btn-outline" onclick="closePriceModal()">Cancelar</button>
     </div>
   </div>
 </div>
@@ -262,6 +274,11 @@
   function fmtUsd(v) { return '$' + Number(v || 0).toFixed(2); }
   function fmtBs(v) { return 'Bs. ' + (Number(v || 0) * state.bcv).toFixed(2); }
   function getStoreName(id) { return (state.stores.find(s => s.id === id) || {}).name || 'Local'; }
+  function getReporterLabel(p) {
+    if (p.reported_by_email) return p.reported_by_email;
+    if (p.reported_by) return 'ID: ' + String(p.reported_by).slice(0, 8) + '…';
+    return 'Anónimo';
+  }
 
   async function init() {
     const { data: { session } } = await sb.auth.getSession();
@@ -311,11 +328,37 @@
   }
 
   function openAddPriceModal() {
+    document.getElementById('editId').value = '';
+    document.getElementById('modalTitle').textContent = 'Subir precio aprobado';
+    document.getElementById('modalSub').innerHTML = 'Se publicará directamente como <b>Aprobado</b> en la vista de usuarios.';
+    document.getElementById('btnSavePrice').textContent = 'Publicar precio';
+    document.getElementById('apProduct').value = '';
+    document.getElementById('apUsd').value = '';
+    document.getElementById('apBs').value = '';
+    document.getElementById('apStatus').value = 'aprobado';
     document.getElementById('apRateHint').textContent = `Tasa BCV usada: Bs. ${state.bcv.toFixed(2)} / $1`;
-    document.getElementById('modalAddPrice').classList.remove('hidden');
+    document.getElementById('modalPrice').classList.remove('hidden');
   }
-  function closeAddPriceModal() {
-    document.getElementById('modalAddPrice').classList.add('hidden');
+
+  function openEditPriceModal(id) {
+    const p = state.prices.find(x => String(x.id) === String(id));
+    if (!p) return;
+    document.getElementById('editId').value = p.id;
+    document.getElementById('modalTitle').textContent = 'Editar / corregir precio';
+    document.getElementById('modalSub').innerHTML = `Reportado por: <b>${getReporterLabel(p)}</b>`;
+    document.getElementById('btnSavePrice').textContent = 'Guardar cambios';
+    document.getElementById('apStore').value = p.store_id;
+    document.getElementById('apProduct').value = p.product_name || '';
+    document.getElementById('apCategory').value = p.category || 'Alimentos';
+    document.getElementById('apUsd').value = Number(p.price_usd).toFixed(2);
+    document.getElementById('apBs').value = (Number(p.price_usd) * state.bcv).toFixed(2);
+    document.getElementById('apStatus').value = p.status || 'pendiente';
+    document.getElementById('apRateHint').textContent = `Tasa BCV usada: Bs. ${state.bcv.toFixed(2)} / $1`;
+    document.getElementById('modalPrice').classList.remove('hidden');
+  }
+
+  function closePriceModal() {
+    document.getElementById('modalPrice').classList.add('hidden');
   }
   function syncFromUsd() {
     const u = parseFloat(document.getElementById('apUsd').value);
@@ -326,28 +369,39 @@
     document.getElementById('apUsd').value = !isNaN(b) && b >= 0 && state.bcv > 0 ? (b / state.bcv).toFixed(2) : '';
   }
 
-  async function submitAdminPrice() {
+  async function savePrice() {
+    const editId = document.getElementById('editId').value;
     const store_id = document.getElementById('apStore').value;
     const product_name = document.getElementById('apProduct').value.trim();
     const category = document.getElementById('apCategory').value;
     const price_usd = parseFloat(document.getElementById('apUsd').value);
+    const status = document.getElementById('apStatus').value;
+
     if (!store_id || !product_name || isNaN(price_usd) || price_usd <= 0) {
       return toast('Completa supermercado, producto y precio');
     }
-    const { error } = await sb.from('prices').insert({
-      store_id,
-      product_name,
-      category,
-      price_usd,
-      reported_by: state.user.id,
-      status: 'aprobado'
-    });
-    if (error) return toast('Error: ' + error.message);
-    document.getElementById('apProduct').value = '';
-    document.getElementById('apUsd').value = '';
-    document.getElementById('apBs').value = '';
-    closeAddPriceModal();
-    toast('Precio publicado y aprobado');
+
+    if (editId) {
+      const { error } = await sb.from('prices')
+        .update({ store_id, product_name, category, price_usd, status })
+        .eq('id', editId);
+      if (error) return toast('Error al actualizar: ' + error.message);
+      toast('Cambios guardados');
+    } else {
+      const payload = {
+        store_id,
+        product_name,
+        category,
+        price_usd,
+        reported_by: state.user.id,
+        status
+      };
+      const { error } = await sb.from('prices').insert(payload);
+      if (error) return toast('Error: ' + error.message);
+      toast('Precio publicado');
+    }
+
+    closePriceModal();
     await loadData();
   }
 
@@ -407,7 +461,7 @@
     el.innerHTML = list.map(p => {
       const st = p.status || 'aprobado';
       const stBadge = st === 'aprobado'
-        ? `<span class="badge b-ok">Aprobado</span>`
+        ? `<span class="badge b-ok">Verdadero</span>`
         : st === 'falso'
         ? `<span class="badge b-fake">Falso</span>`
         : `<span class="badge b-pend">Pendiente</span>`;
@@ -421,6 +475,7 @@
                 <span class="badge">${getStoreName(p.store_id)}</span>
                 ${stBadge}
                 ${p.isSuspect ? '<span class="badge b-fake">Fuera del promedio</span>' : ''}
+                <span class="badge b-user">Por: ${getReporterLabel(p)}</span>
                 <span>Promedio: <b>${fmtUsd(p.avg)}</b></span>
               </div>
               <div class="p-meta" style="margin-top:2px;">${new Date(p.created_at).toLocaleString('es-VE')}</div>
@@ -431,9 +486,10 @@
             </div>
           </div>
           <div class="row-actions">
-            <button class="btn btn-sm" onclick="setStatus('${p.id}','aprobado')">✓ Correcto</button>
+            <button class="btn btn-sm" onclick="setStatus('${p.id}','aprobado')">✓ Verdadero</button>
             <button class="btn btn-sm btn-danger" onclick="setStatus('${p.id}','falso')">✕ Falso</button>
             <button class="btn btn-sm btn-outline" onclick="setStatus('${p.id}','pendiente')">Pendiente</button>
+            <button class="btn btn-sm btn-blue" onclick="openEditPriceModal('${p.id}')">✎ Editar / Corregir</button>
             <button class="btn btn-sm btn-outline" style="color:var(--danger);border-color:#fca5a5;" onclick="deletePrice('${p.id}')">Eliminar</button>
           </div>
         </div>`;
@@ -443,7 +499,7 @@
   async function setStatus(id, status) {
     const { error } = await sb.from('prices').update({ status }).eq('id', id);
     if (error) return toast('Error: ' + error.message);
-    toast(status === 'aprobado' ? 'Marcado como correcto' : status === 'falso' ? 'Marcado como falso' : 'Movido a pendientes');
+    toast(status === 'aprobado' ? 'Marcado como verdadero' : status === 'falso' ? 'Marcado como falso' : 'Movido a pendientes');
     await loadData();
   }
 
