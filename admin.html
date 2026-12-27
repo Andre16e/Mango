@@ -107,6 +107,32 @@
     .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
     .stat-val { font-size: 1.65rem; font-weight: 800; margin-top: 4px; color: var(--text); }
 
+    /* PESTAÑAS */
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 6px; border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      flex: 1; min-width: 120px;
+      border: none; background: transparent; color: var(--text-secondary);
+      padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 0.86rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: 0.15s;
+    }
+    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
+    .tab-btn.active {
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+    .tab-count {
+      background: var(--surface-alt); color: var(--text);
+      font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
+    }
+    .tab-btn.active .tab-count {
+      background: var(--primary); color: #fff;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -127,7 +153,7 @@
       gap: 10px; margin-bottom: 12px;
     }
 
-    .item-list { display: flex; flex-direction: column; gap: 8px; max-height: 360px; overflow-y: auto; }
+    .item-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
     .item-row {
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
       padding: 12px 14px; border: 1px solid var(--border);
@@ -172,7 +198,7 @@
     .btn-sm { padding: 7px 11px; font-size: 0.78rem; }
 
     .unify-list {
-      max-height: 290px; overflow-y: auto;
+      max-height: 310px; overflow-y: auto;
       border: 1px solid var(--border); border-radius: 12px;
       background: var(--surface-alt); padding: 6px; margin-bottom: 12px;
     }
@@ -214,6 +240,7 @@
     <div class="header-actions">
       <a href="./index.html" class="btn btn-outline btn-sm">← Ver app</a>
       <button class="btn btn-outline btn-sm" onclick="toggleDark()">Tema</button>
+      <button class="btn btn-outline btn-sm" onclick="loadAdminData()">↻ Recargar</button>
       <button class="btn btn-danger btn-sm hidden" id="btnLogout" onclick="doLogout()">Salir</button>
     </div>
   </div>
@@ -252,121 +279,146 @@
       </div>
     </div>
 
-    <!-- LOCALES PENDIENTES -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Supermercados pendientes de aprobación</div>
-          <div class="card-sub">Locales agregados por los usuarios esperando revisión</div>
+    <!-- NAVEGACIÓN POR PESTAÑAS -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="pending" onclick="switchTab('pending')">
+        ⏳ Pendientes <span class="tab-count" id="tabPendingCount">0</span>
+      </button>
+      <button class="tab-btn" data-tab="stores" onclick="switchTab('stores')">
+        🏪 Locales <span class="tab-count" id="tabStoresCount">0</span>
+      </button>
+      <button class="tab-btn" data-tab="prices" onclick="switchTab('prices')">
+        🛒 Precios <span class="tab-count" id="tabPricesCount">0</span>
+      </button>
+      <button class="tab-btn" data-tab="unify" onclick="switchTab('unify')">
+        🔗 Unificar <span class="tab-count" id="tabUnifyCount">0</span>
+      </button>
+    </nav>
+
+    <!-- PESTAÑA 1: PENDIENTES -->
+    <section id="tab-pending" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Supermercados pendientes de aprobación</div>
+            <div class="card-sub">Locales agregados por los usuarios esperando revisión</div>
+          </div>
         </div>
-        <button class="btn btn-outline btn-sm" onclick="loadAdminData()">↻ Recargar</button>
+        <div id="pendingStoresList" class="item-list"></div>
       </div>
-      <div id="pendingStoresList" class="item-list"></div>
-    </div>
 
-    <!-- PRECIOS PENDIENTES -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Precios pendientes de verificación</div>
-          <div class="card-sub">Aprueba los reportes válidos o márcalos como falsos/rechazados</div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Precios pendientes de verificación</div>
+            <div class="card-sub">Aprueba los reportes válidos o márcalos como falsos/rechazados</div>
+          </div>
         </div>
+        <div id="pendingPricesList" class="item-list"></div>
       </div>
-      <div id="pendingPricesList" class="item-list"></div>
-    </div>
+    </section>
 
-    <!-- GESTIONAR / AÑADIR LOCALES -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">🏪 Gestionar supermercados</div>
-          <div class="card-sub">Añade nuevos locales o elimina locales existentes</div>
+    <!-- PESTAÑA 2: LOCALES -->
+    <section id="tab-stores" class="tab-pane hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🏪 Gestionar supermercados</div>
+            <div class="card-sub">Añade nuevos locales o edita/elimina locales existentes</div>
+          </div>
         </div>
-      </div>
-      <div class="form-grid">
-        <input type="text" id="newStoreName" placeholder="Nombre del local (ej: Garzón Las Américas)" />
-        <input type="text" id="newStoreAddress" placeholder="Dirección / Sector" />
-        <input type="number" step="any" id="newStoreLat" placeholder="Latitud (ej: 8.5912)" />
-        <input type="number" step="any" id="newStoreLng" placeholder="Longitud (ej: -71.1585)" />
-      </div>
-      <button class="btn btn-success" style="margin-bottom:14px;" onclick="addStore()">+ Añadir local</button>
-      <div id="allStoresList" class="item-list"></div>
-    </div>
-
-    <!-- GESTIONAR / AÑADIR PRODUCTOS Y PRECIOS -->
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">🛒 Añadir y gestionar productos / precios</div>
-          <div class="card-sub">Agrega un precio aprobado manualmente, busca, edita o elimina registros</div>
+        <div class="form-grid">
+          <input type="text" id="newStoreName" placeholder="Nombre del local (ej: Garzón Las Américas)" />
+          <input type="text" id="newStoreAddress" placeholder="Dirección / Sector" />
+          <input type="number" step="any" id="newStoreLat" placeholder="Latitud (ej: 8.5912)" />
+          <input type="number" step="any" id="newStoreLng" placeholder="Longitud (ej: -71.1585)" />
         </div>
-      </div>
-      <div class="form-grid">
-        <select id="newPriceStore"></select>
-        <input type="text" id="newPriceName" placeholder="Nombre del producto" />
-        <select id="newPriceCat">
-          <option value="Alimentos">Alimentos</option>
-          <option value="Bebidas">Bebidas</option>
-          <option value="Lácteos">Lácteos</option>
-          <option value="Limpieza">Limpieza</option>
-          <option value="Higiene">Higiene</option>
-          <option value="Otros">Otros</option>
-        </select>
-        <input type="number" step="0.01" min="0" id="newPriceUsd" placeholder="Precio USD (ej: 1.25)" />
-      </div>
-      <button class="btn btn-success" style="margin-bottom:14px;" onclick="addPrice()">+ Añadir precio</button>
-
-      <input
-        type="search"
-        id="priceSearch"
-        placeholder="Buscar producto o supermercado para editar/borrar..."
-        oninput="renderAllPrices()"
-        style="margin-bottom:10px;"
-      />
-      <div id="allPricesList" class="item-list"></div>
-    </div>
-
-    <!-- UNIFICAR NOMBRES DE PRODUCTOS -->
-    <div class="card" id="unifyCard">
-      <div class="card-header">
-        <div>
-          <div class="card-title">🔗 Unificar nombres de productos</div>
-          <div class="card-sub">Selecciona 2 o más nombres que sean el mismo producto para unificarlos y eliminar duplicados viejos por local.</div>
+        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+          <button class="btn btn-success" id="btnSaveStore" onclick="saveStore()">+ Añadir local</button>
+          <button class="btn btn-outline hidden" id="btnCancelEditStore" onclick="cancelEditStore()">Cancelar edición</button>
         </div>
-        <span class="badge badge-cat" id="unifySelectedCount">0 seleccionados</span>
+        <div id="allStoresList" class="item-list"></div>
       </div>
+    </section>
 
-      <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+    <!-- PESTAÑA 3: PRECIOS -->
+    <section id="tab-prices" class="tab-pane hidden">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🛒 Añadir y gestionar productos / precios</div>
+            <div class="card-sub">Agrega un precio aprobado manualmente, busca, edita o elimina registros</div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <select id="newPriceStore"></select>
+          <input type="text" id="newPriceName" placeholder="Nombre del producto" />
+          <select id="newPriceCat">
+            <option value="Alimentos">Alimentos</option>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Lácteos">Lácteos</option>
+            <option value="Limpieza">Limpieza</option>
+            <option value="Higiene">Higiene</option>
+            <option value="Otros">Otros</option>
+          </select>
+          <input type="number" step="0.01" min="0" id="newPriceUsd" placeholder="Precio USD (ej: 1.25)" />
+        </div>
+        <button class="btn btn-success" style="margin-bottom:14px;" onclick="addPrice()">+ Añadir precio</button>
+
         <input
           type="search"
-          id="unifySearch"
-          placeholder="Filtrar por nombre (ej: harina, arroz, leche, aceite)..."
-          oninput="renderUnifyList()"
-          style="flex:1;min-width:220px;"
+          id="priceSearch"
+          placeholder="Buscar producto o supermercado para editar/borrar..."
+          oninput="renderAllPrices()"
+          style="margin-bottom:10px;"
         />
-        <button class="btn btn-outline btn-sm" onclick="clearUnifySelection()">Limpiar selección</button>
+        <div id="allPricesList" class="item-list"></div>
       </div>
+    </section>
 
-      <div id="unifyList" class="unify-list"></div>
+    <!-- PESTAÑA 4: UNIFICAR -->
+    <section id="tab-unify" class="tab-pane hidden">
+      <div class="card" id="unifyCard">
+        <div class="card-header">
+          <div>
+            <div class="card-title">🔗 Unificar nombres de productos</div>
+            <div class="card-sub">Selecciona 2 o más nombres que sean el mismo producto para unificarlos y eliminar duplicados viejos por local.</div>
+          </div>
+          <span class="badge badge-cat" id="unifySelectedCount">0 seleccionados</span>
+        </div>
 
-      <div class="unify-controls">
-        <input
-          type="text"
-          id="unifyTargetName"
-          placeholder="Nombre final unificado (ej: Harina PAN Maíz Blanco 1kg)"
-        />
-        <select id="unifyTargetCat">
-          <option value="">(Mantener categoría)</option>
-          <option value="Alimentos">Alimentos</option>
-          <option value="Bebidas">Bebidas</option>
-          <option value="Lácteos">Lácteos</option>
-          <option value="Limpieza">Limpieza</option>
-          <option value="Higiene">Higiene</option>
-          <option value="Otros">Otros</option>
-        </select>
-        <button class="btn" onclick="applyUnifyProducts()">Unificar</button>
+        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <input
+            type="search"
+            id="unifySearch"
+            placeholder="Filtrar por nombre (ej: harina, arroz, leche, aceite)..."
+            oninput="renderUnifyList()"
+            style="flex:1;min-width:220px;"
+          />
+          <button class="btn btn-outline btn-sm" onclick="clearUnifySelection()">Limpiar selección</button>
+        </div>
+
+        <div id="unifyList" class="unify-list"></div>
+
+        <div class="unify-controls">
+          <input
+            type="text"
+            id="unifyTargetName"
+            placeholder="Nombre final unificado (ej: Harina PAN Maíz Blanco 1kg)"
+          />
+          <select id="unifyTargetCat">
+            <option value="">(Mantener categoría)</option>
+            <option value="Alimentos">Alimentos</option>
+            <option value="Bebidas">Bebidas</option>
+            <option value="Lácteos">Lácteos</option>
+            <option value="Limpieza">Limpieza</option>
+            <option value="Higiene">Higiene</option>
+            <option value="Otros">Otros</option>
+          </select>
+          <button class="btn" onclick="applyUnifyProducts()">Unificar</button>
+        </div>
       </div>
-    </div>
+    </section>
   </div>
 </div>
 
@@ -382,6 +434,8 @@
   let prices = [];
   let unifyGroups = [];
   let selectedToUnify = new Set();
+  let editingStoreId = null;
+  let activeTab = 'pending';
 
   function toggleDark() {
     const isDark = document.body.classList.toggle('dark');
@@ -398,6 +452,16 @@
 
   function getStoreName(id) {
     return (stores.find(s => s.id === id) || {}).name || 'Local desconocido';
+  }
+
+  function switchTab(tabName) {
+    activeTab = tabName;
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll('.tab-pane').forEach(pane => {
+      pane.classList.toggle('hidden', pane.id !== `tab-${tabName}`);
+    });
   }
 
   async function init() {
@@ -463,6 +527,11 @@
     document.getElementById('statPendingPrices').textContent = pPrices;
     document.getElementById('statUniqueProducts').textContent = unifyGroups.length;
     document.getElementById('statTotalPrices').textContent = prices.length;
+
+    document.getElementById('tabPendingCount').textContent = pStores + pPrices;
+    document.getElementById('tabStoresCount').textContent = stores.length;
+    document.getElementById('tabPricesCount').textContent = prices.length;
+    document.getElementById('tabUnifyCount').textContent = unifyGroups.length;
   }
 
   // ---- LOCALES ----
@@ -511,6 +580,7 @@
           </div>
           <div class="item-actions">
             ${(s.status || 'aprobado') !== 'aprobado' ? `<button class="btn btn-success btn-sm" onclick="updateStoreStatus('${s.id}', 'aprobado')">Aprobar</button>` : ''}
+            <button class="btn btn-outline btn-sm" onclick="startEditStore('${s.id}')">Editar</button>
             <button class="btn btn-danger btn-sm" onclick="deleteStore('${s.id}')">Eliminar</button>
           </div>
         </div>
@@ -526,29 +596,61 @@
     if (current) sel.value = current;
   }
 
-  async function addStore() {
+  function startEditStore(id) {
+    const s = stores.find(x => x.id === id);
+    if (!s) return;
+
+    editingStoreId = id;
+    document.getElementById('newStoreName').value = s.name || '';
+    document.getElementById('newStoreAddress').value = s.address || '';
+    document.getElementById('newStoreLat').value = s.lat ?? '';
+    document.getElementById('newStoreLng').value = s.lng ?? '';
+
+    document.getElementById('btnSaveStore').textContent = 'Guardar cambios';
+    document.getElementById('btnCancelEditStore').classList.remove('hidden');
+    switchTab('stores');
+    document.getElementById('newStoreName').focus();
+    toast('Editando: ' + s.name);
+  }
+
+  function cancelEditStore() {
+    editingStoreId = null;
+    document.getElementById('newStoreName').value = '';
+    document.getElementById('newStoreAddress').value = '';
+    document.getElementById('newStoreLat').value = '';
+    document.getElementById('newStoreLng').value = '';
+
+    document.getElementById('btnSaveStore').textContent = '+ Añadir local';
+    document.getElementById('btnCancelEditStore').classList.add('hidden');
+  }
+
+  async function saveStore() {
     const name = document.getElementById('newStoreName').value.trim();
     const address = document.getElementById('newStoreAddress').value.trim();
     const lat = parseFloat(document.getElementById('newStoreLat').value);
     const lng = parseFloat(document.getElementById('newStoreLng').value);
 
     if (!name) return toast('Escribe el nombre del local');
+
     const payload = {
       name,
       address: address || null,
       lat: isNaN(lat) ? 0 : lat,
-      lng: isNaN(lng) ? 0 : lng,
-      status: 'aprobado'
+      lng: isNaN(lng) ? 0 : lng
     };
 
-    const { error } = await sb.from('stores').insert(payload);
-    if (error) return toast('Error al añadir local: ' + error.message);
+    if (editingStoreId) {
+      const { error } = await sb.from('stores').update(payload).eq('id', editingStoreId);
+      if (error) return toast('Error al actualizar local: ' + error.message);
+      toast('Local actualizado correctamente');
+    } else {
+      payload.status = 'aprobado';
+      const { error } = await sb.from('stores').insert(payload);
+      if (error) return toast('Error al añadir local: ' + error.message);
+      toast('Local añadido correctamente');
+    }
 
-    document.getElementById('newStoreName').value = '';
-    document.getElementById('newStoreAddress').value = '';
-    document.getElementById('newStoreLat').value = '';
-    document.getElementById('newStoreLng').value = '';
-    toast('Local añadido correctamente');
+    cancelEditStore();
     await loadAdminData();
   }
 
@@ -563,6 +665,7 @@
     if (!confirm('¿Eliminar este local permanentemente?')) return;
     const { error } = await sb.from('stores').delete().eq('id', id);
     if (error) return toast('Error: ' + error.message);
+    if (editingStoreId === id) cancelEditStore();
     toast('Local eliminado');
     await loadAdminData();
   }
