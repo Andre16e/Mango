@@ -435,7 +435,7 @@
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
         Supermercado
       </div>
-      <select id="currentStoreSelect" onchange="renderSearch()"></select>
+      <select id="currentStoreSelect" onchange="state.visibleLimit=12;renderSearch();"></select>
     </div>
 
     <div class="card">
@@ -450,7 +450,7 @@
           spellcheck="false"
           class="search-box"
           placeholder="Buscar harina, arroz, aceite, café..."
-          oninput="renderSearch()"
+          oninput="state.visibleLimit=12;renderSearch();"
         />
       </div>
       <div class="chips" id="categoryChips"></div>
@@ -642,6 +642,8 @@
     prices: [],
     cart: JSON.parse(localStorage.getItem('pr_cart') || '{}'),
     category: 'Todas',
+    showAllProducts: false,
+    visibleLimit: 12,
     addingStore: false,
     userCoords: null
   };
@@ -768,18 +770,44 @@
   function renderChips() {
     const cats = ['Todas', 'Alimentos', 'Bebidas', 'Lácteos', 'Limpieza', 'Higiene', 'Otros'];
     document.getElementById('categoryChips').innerHTML = cats.map(c =>
-      `<button class="chip ${state.category === c ? 'active' : ''}" onclick="state.category='${c}';renderChips();renderSearch();">${c}</button>`
+      `<button class="chip ${state.category === c ? 'active' : ''}" onclick="state.category='${c}';state.visibleLimit=12;state.showAllProducts=(c!=='Todas');renderChips();renderSearch();">${c}</button>`
     ).join('');
+  }
+
+  function toggleShowAllProducts() {
+    state.showAllProducts = true;
+    state.visibleLimit = 12;
+    renderSearch();
+  }
+
+  function loadMoreProducts() {
+    state.visibleLimit += 12;
+    renderSearch();
   }
 
   function renderSearch() {
     const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
     const selStore = document.getElementById('currentStoreSelect').value;
-    let items = getLatestByProduct();
+    const allItems = getLatestByProduct();
+    const el = document.getElementById('searchResults');
+
+    // Si no ha escrito nada, está en "Todas" y no ha pulsado "Ver todos los productos"
+    if (!q && state.category === 'Todas' && !state.showAllProducts) {
+      el.innerHTML = `<div class="empty" style="padding:28px 18px;">
+        <div class="empty-icon-wrap">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="empty-title">Busca un producto para comparar</div>
+        <div class="empty-desc">Escribe arriba lo que necesitas o explora los <b>${allItems.length}</b> productos registrados.</div>
+        <button class="btn" style="margin-top:8px;" onclick="toggleShowAllProducts()">Ver todos los productos</button>
+      </div>`;
+      return;
+    }
+
+    let items = allItems;
     if (state.category !== 'Todas') items = items.filter(i => i.category === state.category);
     if (q) items = items.filter(i => i.name.toLowerCase().includes(q));
 
-    const el = document.getElementById('searchResults');
     if (!items.length) {
       el.innerHTML = `<div class="empty">
         <div class="empty-icon-wrap">
@@ -791,7 +819,10 @@
       return;
     }
 
-    el.innerHTML = items.map(item => {
+    const shown = items.slice(0, state.visibleLimit);
+    const remaining = items.length - shown.length;
+
+    let html = shown.map(item => {
       const entries = Object.entries(item.byStore);
       let bestStore = null, bestPrice = Infinity;
       entries.forEach(([sid, val]) => { if (val < bestPrice) { bestPrice = val; bestStore = sid; } });
@@ -817,6 +848,14 @@
           </div>
         </div>`;
     }).join('');
+
+    if (remaining > 0) {
+      html += `<button class="btn btn-outline" style="width:100%;margin-top:6px;padding:11px;" onclick="loadMoreProducts()">Ver más (${remaining} restantes)</button>`;
+    } else if (!q && state.category === 'Todas' && state.showAllProducts) {
+      html += `<button class="btn btn-outline" style="width:100%;margin-top:6px;padding:10px;" onclick="state.showAllProducts=false;state.visibleLimit=12;renderSearch();">Ocultar lista</button>`;
+    }
+
+    el.innerHTML = html;
   }
 
   function chgCart(key, delta) {
