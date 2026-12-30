@@ -226,6 +226,23 @@
       font-size: 0.84rem; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,0.3);
     }
     body.dark .toast { background: #e2e8f0; color: #0f172a; }
+
+    /* Renovación visual del panel Mango Admin */
+    body { background: radial-gradient(circle at 8% 0%, rgba(249,115,22,.10), transparent 28%), var(--bg); }
+    header { background: rgba(255,255,255,.82); backdrop-filter: blur(16px); }
+    body.dark header { background: rgba(17,24,39,.88); }
+    .container { max-width: 1120px; }
+    .card, .stat-card { border-radius: 22px; box-shadow: 0 12px 32px rgba(15,23,42,.06); }
+    .stat-card { position:relative; overflow:hidden; padding:20px; }
+    .stat-card:after { content:""; position:absolute; width:72px;height:72px;border-radius:50%;right:-20px;top:-25px;background:var(--primary-soft); }
+    .stat-val { color:var(--primary); }
+    .tabs { position:sticky;top:66px;z-index:90;backdrop-filter:blur(12px); }
+    .tab-btn.active { background:var(--primary);color:#fff; }
+    .btn { border-radius:12px; }
+    .form-grid { gap:10px; }
+    input, select { min-height:44px; }
+    .item-list { display:grid; gap:9px; }
+    @media(max-width:640px) { .tabs { top:58px; } .tab-btn { min-width:calc(50% - 8px); } }
   </style>
 </head>
 <body>
@@ -235,7 +252,7 @@
     <div class="brand">
       <img src="./logo.png" alt="Logo Mango" class="brand-logo" />
       <span>Mango</span>
-      <span class="brand-badge">ADMIN</span>
+      <span class="brand-badge">CENTRO DE CONTROL</span>
     </div>
     <div class="header-actions">
       <a href="./index.html" class="btn btn-outline btn-sm">← Ver app</a>
@@ -250,7 +267,7 @@
   <!-- PANTALLA LOGIN -->
   <div class="card" id="loginCard" style="max-width:420px;margin:40px auto;">
     <h2 class="card-title" style="margin-bottom:6px;">Acceso de Administrador</h2>
-    <p class="card-sub" style="margin-bottom:16px;">Inicia sesión con tu cuenta de administrador de Mango.</p>
+    <p class="card-sub" style="margin-bottom:16px;">Acceso protegido. Solo las cuentas autorizadas en Supabase pueden entrar.</p>
     <div style="display:flex;flex-direction:column;gap:10px;">
       <input type="email" id="loginEmail" placeholder="elvisramo1@gmail.com" autocomplete="username" />
       <input type="password" id="loginPass" placeholder="Contraseña" autocomplete="current-password" />
@@ -362,6 +379,7 @@
             <option value="Otros">Otros</option>
           </select>
           <input type="number" step="0.01" min="0" id="newPriceUsd" placeholder="Precio USD (ej: 1.25)" />
+          <input type="url" id="newPriceImage" placeholder="URL de foto del producto (opcional)" />
         </div>
         <button class="btn btn-success" style="margin-bottom:14px;" onclick="addPrice()">+ Añadir precio</button>
 
@@ -427,7 +445,6 @@
 <script>
   const SUPABASE_URL = 'https://xvopzxdmtsjuhjyfwdum.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_aXUFLvVrhuSuwoLf5Z11Gg_EzY5WAih';
-  const ADMIN_EMAIL = 'elvisramo1@gmail.com';
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   let stores = [];
@@ -475,7 +492,8 @@
   }
 
   async function checkSession(user) {
-    const isAdmin = user && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    let isAdmin = false;
+    if (user) { const result = await sb.rpc('is_mango_admin'); isAdmin = !result.error && result.data === true; }
     document.getElementById('loginCard').classList.toggle('hidden', isAdmin);
     document.getElementById('adminPanel').classList.toggle('hidden', !isAdmin);
     document.getElementById('btnLogout').classList.toggle('hidden', !user);
@@ -744,13 +762,15 @@
       product_name,
       category,
       price_usd,
-      status: 'aprobado'
+      status: 'aprobado',
+      product_image_url: document.getElementById('newPriceImage').value.trim() || null
     });
 
     if (error) return toast('Error al añadir precio: ' + error.message);
 
     document.getElementById('newPriceName').value = '';
     document.getElementById('newPriceUsd').value = '';
+    document.getElementById('newPriceImage').value = '';
     toast('Producto añadido correctamente');
     await loadAdminData();
   }
