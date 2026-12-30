@@ -214,6 +214,12 @@
       box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
     }
 
+    .product-photo { width:58px;height:58px;object-fit:cover;border-radius:12px;background:var(--surface-alt);border:1px solid var(--border);flex-shrink:0; }
+    .product-actions { display:flex;gap:5px;align-items:center;margin-top:7px;flex-wrap:wrap; }
+    .mini-action { border:1px solid var(--border);background:var(--surface-alt);color:var(--text-secondary);border-radius:8px;padding:5px 8px;font-size:.7rem;font-weight:700;cursor:pointer; }
+    .mini-action.active { color:var(--primary);border-color:var(--primary-border);background:var(--primary-soft); }
+    .favorite-filter { margin-bottom:10px; }
+
     /* PRODUCT ROWS */
     .product-list { display: flex; flex-direction: column; gap: 8px; }
     .product-card {
@@ -540,6 +546,7 @@
         />
       </div>
       <div class="chips" id="categoryChips"></div>
+      <button class="mini-action favorite-filter" id="favoritesFilter" onclick="toggleFavoritesFilter()">♡ Ver mis favoritos</button>
       <div id="searchResults" class="product-list"></div>
     </div>
   </section>
@@ -760,7 +767,6 @@
 <script>
   const SUPABASE_URL = 'https://xvopzxdmtsjuhjyfwdum.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_aXUFLvVrhuSuwoLf5Z11Gg_EzY5WAih';
-  const ADMIN_EMAIL = 'elvisramo1@gmail.com';
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   let state = {
@@ -777,7 +783,11 @@
     vsStoreA: '',
     vsStoreB: '',
     addingStore: false,
-    userCoords: null
+    userCoords: null,
+    isAdmin: false,
+    favorites: [],
+    favoritesOnly: false,
+    alerts: []
   };
   let map = null, markersLayer = null, userMarker = null, userCircle = null;
 
@@ -878,10 +888,10 @@
     document.getElementById('searchInput').value = '';
     const { data: { session } } = await sb.auth.getSession();
     state.user = session?.user || null;
-    updateAuthUI();
+    await updateAuthUI();
     sb.auth.onAuthStateChange(async (_e, s) => {
       state.user = s?.user || null;
-      updateAuthUI();
+      await updateAuthUI();
       await loadAllData();
       renderAll();
     });
@@ -893,9 +903,81 @@
     renderAll();
   }
 
-  function updateAuthUI() {
+  async function updateAuthUI() {
     const btn = document.getElementById('btnAuth');
     btn.textContent = state.user ? state.user.email.split('@')[0] : 'Entrar';
+    state.isAdmin = false;
+    if (state.user) {
+      const { data, error } = await sb.rpc('is_mango_admin');
+      state.isAdmin = !error && data === true;
+      await loadUserTools();
+    } else { state.favorites = []; state.alerts = []; }
+    const adminLink = document.getElementById('btnGoAdmin');
+    if (adminLink) adminLink.classList.toggle('hidden', !state.isAdmin);
+  }
+
+  async function loadUserTools() {
+    if (!state.user) return;
+    const [favRes, alertRes] = await Promise.all([
+      sb.from('mango_favorites').select('product_name').eq('user_id', state.user.id),
+      sb.from('mango_price_alerts').select('product_name,target_price_usd,active').eq('user_id', state.user.id).eq('active', true)
+    ]);
+    state.favorites = favRes.data || [];
+    state.alerts = alertRes.data || [];
+  }
+
+  function isFavorite(name) { return state.favorites.some(f => f.product_name.toLowerCase() === name.toLowerCase()); }
+
+  function toggleFavoritesFilter() {
+    state.favoritesOnly = !state.favoritesOnly;
+    const btn = document.getElementById('favoritesFilter');
+    btn.classList.toggle('active', state.favoritesOnly);
+    btn.textContent = state.favoritesOnly ? '♥ Mostrando favoritos' : '♡ Ver mis favoritos';
+    state.showAllProducts = true; state.visibleLimit = 1000; renderSearch();
+  }
+
+  async function toggleFavorite(name) {
+    if (!state.user) { toast('Inicia sesión para guardar favoritos'); openAuthModal(); return; }
+    if (isFavorite(name)) {
+      const { error } = await sb.from('mango_favorites').delete().eq('user_id', state.user.id).eq('product_name', name);
+      if (error) return toast('No se pudo quitar: ' + error.message);
+      state.favorites = state.favorites.filter(f => f.product_name.toLowerCase() !== name.toLowerCase());
+      toast('Eliminado de favoritos');
+    } else {
+      const { error } = await sb.from('mango_favorites').insert({ user_id: state.user.id, product_name: name });
+      if (error) return toast('No se pudo guardar: ' + error.message);
+      state.favorites.push({ product_name: name }); toast('Añadido a favoritos');
+    }
+    renderSearch();
+  }
+
+  async function setPriceAlert(name, currentPrice) {
+    if (!state.user) { toast('Inicia sesión para crear alertas'); openAuthModal(); return; }
+    const raw = prompt(`¿A qué precio deseas recibir una alerta para ${name}?`, Number(currentPrice).toFixed(2));
+    if (raw === null) return;
+    const target = Number(raw);
+    if (!Number.isFinite(target) || target <= 0) return toast('Escribe un precio válido');
+    const { error } = await sb.from('mango_price_alerts').upsert({ user_id: state.user.id, product_name: name, target_price_usd: target, active: true }, { onConflict: 'user_id,product_name' });
+    if (error) return toast('No se pudo guardar la alerta: ' + error.message);
+    await loadUserTools(); checkPriceAlerts(); toast('Alerta de precio guardada');
+  }
+
+  function shareProduct(name, price) {
+    const msg = `Mira ${name} en Mango: ${fmtUsd(price)}. Compara precios en ${location.href}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  }
+
+  function checkPriceAlerts() {
+    if (!state.alerts.length) return;
+    const latest = getLatestByProduct();
+    state.alerts.forEach(a => {
+      const item = latest.find(x => x.name.toLowerCase() === a.product_name.toLowerCase());
+      if (!item) return;
+      const prices = Object.values(item.byStore);
+      if (prices.length && Math.min(...prices) <= Number(a.target_price_usd)) {
+        toast(`¡Alerta! ${a.product_name} llegó a ${fmtUsd(Math.min(...prices))}`);
+      }
+    });
   }
 
   async function loadAllData() {
@@ -917,6 +999,7 @@
     }
     document.getElementById('rateText').textContent = 'BCV: ' + state.bcvRate.toFixed(2);
     populateStoreSelects();
+    checkPriceAlerts();
   }
 
   function subscribeRealtime() {
@@ -956,11 +1039,12 @@
     const visibleStoreIds = new Set(state.stores.map(s => s.id));
     const mapP = {};
     for (const p of state.prices) {
-      if (p.status === 'falso') continue;
+      if ((p.status || 'aprobado') !== 'aprobado') continue;
       if (!visibleStoreIds.has(p.store_id)) continue;
       const key = p.product_name.trim().toLowerCase();
-      if (!mapP[key]) mapP[key] = { name: p.product_name.trim(), category: p.category || 'Otros', byStore: {} };
-      if (!mapP[key].byStore[p.store_id]) mapP[key].byStore[p.store_id] = Number(p.price_usd);
+      if (!mapP[key]) mapP[key] = { name: p.product_name.trim(), category: p.category || 'Otros', image_url: p.product_image_url || '', byStore: {} };
+      if (mapP[key].byStore[p.store_id] == null) mapP[key].byStore[p.store_id] = Number(p.price_usd);
+      if (!mapP[key].image_url && p.product_image_url) mapP[key].image_url = p.product_image_url;
     }
     return Object.values(mapP);
   }
@@ -999,10 +1083,11 @@
   function renderSearch() {
     const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
     const selStore = document.getElementById('currentStoreSelect').value;
-    const allItems = getLatestByProduct();
+    let allItems = getLatestByProduct();
+    if (state.favoritesOnly) allItems = allItems.filter(i => isFavorite(i.name));
     const el = document.getElementById('searchResults');
 
-    if (!q && state.category === 'Todas' && !state.showAllProducts) {
+    if (!q && state.category === 'Todas' && !state.showAllProducts && !state.favoritesOnly) {
       el.innerHTML = `<div class="empty" style="padding:28px 18px;">
         <div class="empty-icon-wrap">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -1018,6 +1103,7 @@
     if (state.category !== 'Todas') items = items.filter(i => i.category === state.category);
     if (q) items = items.filter(i => i.name.toLowerCase().includes(q));
 
+    if (state.favoritesOnly) items = items.filter(i => isFavorite(i.name));
     if (!items.length) {
       el.innerHTML = `<div class="empty">
         <div class="empty-icon-wrap">
@@ -1066,6 +1152,7 @@
       return `
         <div class="product-card">
           <div class="product-row">
+            ${item.image_url ? `<img class="product-photo" src="${item.image_url}" alt="${item.name}" loading="lazy" onerror="this.style.display='none'">` : ''}
             <div class="p-info" style="cursor:pointer;" onclick="toggleProductDrawer('${safeKey}')">
               <div class="p-name">${item.name}</div>
               <div class="p-meta">
@@ -1074,6 +1161,11 @@
                 <button type="button" class="p-toggle" onclick="event.stopPropagation();toggleProductDrawer('${safeKey}')">
                   ${entries.length > 1 ? `${entries.length} precios ${isExpanded ? '▲' : '▼'}` : `Ver local ${isExpanded ? '▲' : '▼'}`}
                 </button>
+              </div>
+              <div class="product-actions">
+                <button class="mini-action ${isFavorite(item.name) ? 'active' : ''}" onclick="event.stopPropagation();toggleFavorite('${item.name.replace(/'/g, "\\'")}')">${isFavorite(item.name) ? '♥ Guardado' : '♡ Favorito'}</button>
+                <button class="mini-action" onclick="event.stopPropagation();setPriceAlert('${item.name.replace(/'/g, "\\'")}',${bestPrice})">🔔 Alerta</button>
+                <button class="mini-action" onclick="event.stopPropagation();shareProduct('${item.name.replace(/'/g, "\\'")}',${bestPrice})">WhatsApp</button>
               </div>
             </div>
             <div class="p-right">
@@ -1266,7 +1358,7 @@
 
   function renderHistory() {
     const el = document.getElementById('historyList');
-    const visible = state.prices.filter(p => p.status !== 'falso');
+    const visible = state.prices.filter(p => (p.status || 'aprobado') === 'aprobado');
     if (!visible.length) {
       el.innerHTML = `<div class="empty"><div class="empty-title">Sin reportes aún</div></div>`;
       return;
@@ -1398,7 +1490,7 @@
 
   function openAuthModal() {
     const logged = !!state.user;
-    const isAdmin = logged && state.user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+    const isAdmin = logged && state.isAdmin;
     document.getElementById('authTitle').textContent = logged ? 'Tu cuenta' : 'Iniciar sesión';
     document.getElementById('authForm').classList.toggle('hidden', logged);
     document.getElementById('authUserInfo').classList.toggle('hidden', !logged);
