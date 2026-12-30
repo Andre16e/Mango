@@ -2,941 +2,609 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mango Admin • Panel de Control</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mango Admin — Panel de Control</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --text: #0f172a;
-      --text-secondary: #475569;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #ea580c;
-      --primary-bright: #f97316;
-      --primary-soft: #fff7ed;
-      --primary-border: #fed7aa;
-      --success: #059669;
-      --success-soft: #ecfdf5;
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1b1f24;
+      --muted: #656d76;
+      --border: #d8dee4;
+      --primary: #f59e0b;
+      --primary-dark: #d97706;
       --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --warning: #b45309;
-      --warning-soft: #fef3c7;
-      --shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.08);
-      --radius: 18px;
-      --radius-sm: 11px;
+      --success: #16a34a;
+      --radius: 12px;
     }
 
-    body.dark {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-alt: #1e293b;
-      --text: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --muted: #94a3b8;
-      --border: #1e293b;
-      --primary: #fb923c;
-      --primary-bright: #fdba74;
-      --primary-soft: rgba(249, 115, 22, 0.14);
-      --primary-border: rgba(249, 115, 22, 0.35);
-      --success: #34d399;
-      --success-soft: rgba(16, 185, 129, 0.14);
-      --danger: #f87171;
-      --danger-soft: rgba(220, 38, 38, 0.15);
-      --warning: #fbbf24;
-      --warning-soft: rgba(245, 158, 11, 0.15);
-      --shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.5);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 60px;
-      transition: background 0.2s, color 0.2s;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
 
     header {
-      position: sticky; top: 0; z-index: 100;
-      background: var(--surface);
+      background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-    .header-inner {
-      max-width: 960px; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em;
-    }
-    .brand-logo {
-      width: 34px; height: 34px; border-radius: 10px;
-      object-fit: contain; background: #fff; padding: 2px;
-      border: 1px solid var(--primary-border);
-    }
-    .brand-badge {
-      background: var(--primary-soft); color: var(--primary);
-      border: 1px solid var(--primary-border);
-      font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-    }
-    .header-actions { display: flex; align-items: center; gap: 8px; }
+    header h1 { font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 16px; }
 
-    .container { max-width: 960px; margin: 0 auto; padding: 20px 16px; }
-
-    .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px; margin-bottom: 16px;
-    }
-    .stat-card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow);
-    }
-    .stat-label { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
-    .stat-val { font-size: 1.65rem; font-weight: 800; margin-top: 4px; color: var(--text); }
-
-    /* PESTAÑAS */
+    /* Tabs */
     .tabs {
-      display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 6px; border-radius: var(--radius); box-shadow: var(--shadow);
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
     }
     .tab-btn {
-      flex: 1; min-width: 120px;
-      border: none; background: transparent; color: var(--text-secondary);
-      padding: 10px 14px; border-radius: 12px; font-weight: 700; font-size: 0.86rem;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      transition: 0.15s;
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      white-space: nowrap;
+      color: var(--muted);
     }
-    .tab-btn:hover { background: var(--surface-alt); color: var(--text); }
     .tab-btn.active {
-      background: var(--primary-soft); color: var(--primary);
-      border: 1px solid var(--primary-border);
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
     }
-    .tab-count {
-      background: var(--surface-alt); color: var(--text);
-      font-size: 0.72rem; padding: 2px 7px; border-radius: 999px;
-    }
-    .tab-btn.active .tab-count {
-      background: var(--primary); color: #fff;
-    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
+    /* Cards & Forms */
     .card {
-      background: var(--surface);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 16px;
       margin-bottom: 16px;
-      box-shadow: var(--shadow);
     }
-    .card-header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
-    }
-    .card-title { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.015em; }
-    .card-sub { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
-
+    .card h2 { font-size: 1rem; margin-bottom: 12px; }
     .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px; margin-bottom: 12px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
     }
-
-    .item-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; }
-    .item-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 12px 14px; border: 1px solid var(--border);
-      border-radius: 14px; background: var(--surface-alt); flex-wrap: wrap;
+    input, select, button {
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
     }
-    .item-info { min-width: 200px; flex: 1; }
-    .item-name { font-weight: 700; font-size: 0.92rem; }
-    .item-meta { font-size: 0.76rem; color: var(--muted); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; }
-    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-
-    .badge {
-      display: inline-flex; align-items: center; padding: 2px 8px;
-      border-radius: 6px; font-size: 0.68rem; font-weight: 700;
-    }
-    .badge-pending { background: var(--warning-soft); color: var(--warning); }
-    .badge-ok { background: var(--success-soft); color: var(--success); }
-    .badge-cat { background: var(--primary-soft); color: var(--primary); }
-
-    input, select {
-      width: 100%; padding: 10px 12px;
-      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-      font-size: 0.9rem; font-weight: 500;
-      background: var(--surface); color: var(--text); outline: none;
-    }
-    input:focus, select:focus { border-color: var(--primary-bright); }
+    input:focus, select:focus { outline: 2px solid var(--primary); border-color: transparent; }
 
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: none; border-radius: 10px; padding: 9px 14px;
-      font-weight: 700; font-size: 0.82rem; cursor: pointer;
-      background: var(--primary); color: #fff; text-decoration: none;
-      transition: 0.15s; white-space: nowrap;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
     }
-    .btn:hover { filter: brightness(1.06); }
-    .btn:active { transform: scale(0.97); }
-    .btn-success { background: var(--success); }
-    .btn-danger { background: var(--danger); }
-    .btn-outline {
-      background: var(--surface); color: var(--text);
-      border: 1.5px solid var(--border);
-    }
-    .btn-sm { padding: 7px 11px; font-size: 0.78rem; }
+    .btn:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #eef1f4; color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; border: none; }
+    .btn-success { background: var(--success); color: #fff; border: none; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 6px; }
 
-    .unify-list {
-      max-height: 310px; overflow-y: auto;
-      border: 1px solid var(--border); border-radius: 12px;
-      background: var(--surface-alt); padding: 6px; margin-bottom: 12px;
+    /* Preview box */
+    .preview-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 10px 0 14px;
+      padding: 10px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: #fafafa;
     }
-    .unify-item {
-      display: flex; align-items: center; gap: 10px;
-      padding: 8px 10px; border-radius: 9px; cursor: pointer;
-      font-size: 0.86rem; transition: 0.12s;
-    }
-    .unify-item:hover { background: var(--surface); }
-    .unify-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); flex-shrink: 0; }
-
-    .unify-controls {
-      display: grid; grid-template-columns: 1fr 180px auto; gap: 8px; align-items: center;
-    }
-    @media (max-width: 640px) {
-      .unify-controls { grid-template-columns: 1fr; }
+    .preview-img {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #eee;
+      flex-shrink: 0;
     }
 
-    .empty { text-align: center; padding: 24px 12px; color: var(--muted); font-size: 0.86rem; }
-    .hidden { display: none !important; }
-
-    .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 999;
-      background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 0.84rem; font-weight: 700; box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    /* Item list */
+    .list-item {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
     }
-    body.dark .toast { background: #e2e8f0; color: #0f172a; }
+    .list-item:last-child { border-bottom: none; }
+    .item-left { display: flex; gap: 12px; align-items: center; flex: 1; min-width: 220px; }
+    .item-thumb {
+      width: 52px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f0f0f0;
+      flex-shrink: 0;
+    }
+    .item-info strong { display: block; font-size: 0.95rem; }
+    .item-info span { font-size: 0.82rem; color: var(--muted); }
+    .item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-    /* Renovación visual del panel Mango Admin */
-    body { background: radial-gradient(circle at 8% 0%, rgba(249,115,22,.10), transparent 28%), var(--bg); }
-    header { background: rgba(255,255,255,.82); backdrop-filter: blur(16px); }
-    body.dark header { background: rgba(17,24,39,.88); }
-    .container { max-width: 1120px; }
-    .card, .stat-card { border-radius: 22px; box-shadow: 0 12px 32px rgba(15,23,42,.06); }
-    .stat-card { position:relative; overflow:hidden; padding:20px; }
-    .stat-card:after { content:""; position:absolute; width:72px;height:72px;border-radius:50%;right:-20px;top:-25px;background:var(--primary-soft); }
-    .stat-val { color:var(--primary); }
-    .tabs { position:sticky;top:66px;z-index:90;backdrop-filter:blur(12px); }
-    .tab-btn.active { background:var(--primary);color:#fff; }
-    .btn { border-radius:12px; }
-    .form-grid { gap:10px; }
-    input, select { min-height:44px; }
-    .item-list { display:grid; gap:9px; }
-    @media(max-width:640px) { .tabs { top:58px; } .tab-btn { min-width:calc(50% - 8px); } }
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1b1f24;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 999;
+    }
+    #toast.show { opacity: 1; }
+
+    /* Auth box */
+    #authBox { max-width: 380px; margin: 60px auto; }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="header-inner">
-    <div class="brand">
-      <img src="./logo.png" alt="Logo Mango" class="brand-logo" />
-      <span>Mango</span>
-      <span class="brand-badge">CENTRO DE CONTROL</span>
-    </div>
-    <div class="header-actions">
-      <a href="./index.html" class="btn btn-outline btn-sm">← Ver app</a>
-      <button class="btn btn-outline btn-sm" onclick="toggleDark()">Tema</button>
-      <button class="btn btn-outline btn-sm" onclick="loadAdminData()">↻ Recargar</button>
-      <button class="btn btn-danger btn-sm hidden" id="btnLogout" onclick="doLogout()">Salir</button>
-    </div>
-  </div>
-</header>
+  <header>
+    <h1>🥭 Mango Admin</h1>
+    <button id="logoutBtn" class="btn-secondary btn-sm" style="display:none;" onclick="logout()">Cerrar sesión</button>
+  </header>
 
-<div class="container">
-  <!-- PANTALLA LOGIN -->
-  <div class="card" id="loginCard" style="max-width:420px;margin:40px auto;">
-    <h2 class="card-title" style="margin-bottom:6px;">Acceso de Administrador</h2>
-    <p class="card-sub" style="margin-bottom:16px;">Acceso protegido. Solo las cuentas autorizadas en Supabase pueden entrar.</p>
+  <!-- LOGIN -->
+  <div id="authBox" class="card">
+    <h2>Iniciar sesión (Admin)</h2>
     <div style="display:flex;flex-direction:column;gap:10px;">
-      <input type="email" id="loginEmail" placeholder="elvisramo1@gmail.com" autocomplete="username" />
-      <input type="password" id="loginPass" placeholder="Contraseña" autocomplete="current-password" />
-      <button class="btn" onclick="doLogin()">Entrar al panel</button>
+      <input type="email" id="loginEmail" placeholder="Correo electrónico" />
+      <input type="password" id="loginPassword" placeholder="Contraseña" />
+      <button class="btn" onclick="login()">Entrar</button>
     </div>
   </div>
 
-  <!-- PANEL ADMIN -->
-  <div id="adminPanel" class="hidden">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Locales pendientes</div>
-        <div class="stat-val" id="statPendingStores">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Precios pendientes</div>
-        <div class="stat-val" id="statPendingPrices">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Productos únicos</div>
-        <div class="stat-val" id="statUniqueProducts">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Total registros</div>
-        <div class="stat-val" id="statTotalPrices">0</div>
+  <!-- APP PRINCIPAL -->
+  <div id="app" class="container" style="display:none;">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('pendientes', this)">Pendientes</button>
+      <button class="tab-btn" onclick="switchTab('locales', this)">Locales</button>
+      <button class="tab-btn" onclick="switchTab('precios', this)">Precios</button>
+      <button class="tab-btn" onclick="switchTab('unificar', this)">Unificar</button>
+    </div>
+
+    <!-- TAB: PENDIENTES -->
+    <div id="tab-pendientes" class="tab-panel active">
+      <div class="card">
+        <h2>Precios pendientes de aprobación</h2>
+        <div id="pendingList"><span style="color:var(--muted);">Cargando...</span></div>
       </div>
     </div>
 
-    <!-- NAVEGACIÓN POR PESTAÑAS -->
-    <nav class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="pending" onclick="switchTab('pending')">
-        ⏳ Pendientes <span class="tab-count" id="tabPendingCount">0</span>
-      </button>
-      <button class="tab-btn" data-tab="stores" onclick="switchTab('stores')">
-        🏪 Locales <span class="tab-count" id="tabStoresCount">0</span>
-      </button>
-      <button class="tab-btn" data-tab="prices" onclick="switchTab('prices')">
-        🛒 Precios <span class="tab-count" id="tabPricesCount">0</span>
-      </button>
-      <button class="tab-btn" data-tab="unify" onclick="switchTab('unify')">
-        🔗 Unificar <span class="tab-count" id="tabUnifyCount">0</span>
-      </button>
-    </nav>
-
-    <!-- PESTAÑA 1: PENDIENTES -->
-    <section id="tab-pending" class="tab-pane">
+    <!-- TAB: LOCALES -->
+    <div id="tab-locales" class="tab-panel">
       <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Supermercados pendientes de aprobación</div>
-            <div class="card-sub">Locales agregados por los usuarios esperando revisión</div>
-          </div>
-        </div>
-        <div id="pendingStoresList" class="item-list"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">Precios pendientes de verificación</div>
-            <div class="card-sub">Aprueba los reportes válidos o márcalos como falsos/rechazados</div>
-          </div>
-        </div>
-        <div id="pendingPricesList" class="item-list"></div>
-      </div>
-    </section>
-
-    <!-- PESTAÑA 2: LOCALES -->
-    <section id="tab-stores" class="tab-pane hidden">
-      <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">🏪 Gestionar supermercados</div>
-            <div class="card-sub">Añade nuevos locales o edita/elimina locales existentes</div>
-          </div>
-        </div>
+        <h2>Agregar nuevo local</h2>
         <div class="form-grid">
-          <input type="text" id="newStoreName" placeholder="Nombre del local (ej: Garzón Las Américas)" />
-          <input type="text" id="newStoreAddress" placeholder="Dirección / Sector" />
-          <input type="number" step="any" id="newStoreLat" placeholder="Latitud (ej: 8.5912)" />
-          <input type="number" step="any" id="newStoreLng" placeholder="Longitud (ej: -71.1585)" />
+          <input type="text" id="storeName" placeholder="Nombre del local (ej. Suraki)" />
+          <input type="text" id="storeAddress" placeholder="Dirección / Zona" />
         </div>
-        <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
-          <button class="btn btn-success" id="btnSaveStore" onclick="saveStore()">+ Añadir local</button>
-          <button class="btn btn-outline hidden" id="btnCancelEditStore" onclick="cancelEditStore()">Cancelar edición</button>
-        </div>
-        <div id="allStoresList" class="item-list"></div>
+        <button class="btn" onclick="addStore()">Guardar local</button>
       </div>
-    </section>
-
-    <!-- PESTAÑA 3: PRECIOS -->
-    <section id="tab-prices" class="tab-pane hidden">
       <div class="card">
-        <div class="card-header">
-          <div>
-            <div class="card-title">🛒 Añadir y gestionar productos / precios</div>
-            <div class="card-sub">Agrega un precio aprobado manualmente, busca, edita o elimina registros</div>
-          </div>
-        </div>
+        <h2>Locales registrados</h2>
+        <div id="storesList">Cargando...</div>
+      </div>
+    </div>
+
+    <!-- TAB: PRECIOS -->
+    <div id="tab-precios" class="tab-panel">
+      <div class="card">
+        <h2>Agregar precio con imagen</h2>
         <div class="form-grid">
           <select id="newPriceStore"></select>
-          <input type="text" id="newPriceName" placeholder="Nombre del producto" />
-          <select id="newPriceCat">
+          <input type="text" id="newPriceName" placeholder="Producto (ej. Harina PAN 1kg)" />
+          <select id="newPriceCategory">
             <option value="Alimentos">Alimentos</option>
-            <option value="Bebidas">Bebidas</option>
             <option value="Lácteos">Lácteos</option>
+            <option value="Carnes">Carnes</option>
+            <option value="Frutas y Verduras">Frutas y Verduras</option>
+            <option value="Bebidas">Bebidas</option>
             <option value="Limpieza">Limpieza</option>
-            <option value="Higiene">Higiene</option>
             <option value="Otros">Otros</option>
           </select>
-          <input type="number" step="0.01" min="0" id="newPriceUsd" placeholder="Precio USD (ej: 1.25)" />
-          <input type="url" id="newPriceImage" placeholder="URL de foto del producto (opcional)" />
+          <input type="number" step="0.01" id="newPriceUsd" placeholder="Precio USD" />
         </div>
-        <button class="btn btn-success" style="margin-bottom:14px;" onclick="addPrice()">+ Añadir precio</button>
 
-        <input
-          type="search"
-          id="priceSearch"
-          placeholder="Buscar producto o supermercado para editar/borrar..."
-          oninput="renderAllPrices()"
-          style="margin-bottom:10px;"
-        />
-        <div id="allPricesList" class="item-list"></div>
-      </div>
-    </section>
+        <div class="form-grid">
+          <input type="file" id="newPriceImageFile" accept="image/*" onchange="previewNewImage()" />
+          <input type="url" id="newPriceImageUrl" placeholder="O pega URL de imagen (opcional)" oninput="previewNewImage()" />
+        </div>
 
-    <!-- PESTAÑA 4: UNIFICAR -->
-    <section id="tab-unify" class="tab-pane hidden">
-      <div class="card" id="unifyCard">
-        <div class="card-header">
-          <div>
-            <div class="card-title">🔗 Unificar nombres de productos</div>
-            <div class="card-sub">Selecciona 2 o más nombres que sean el mismo producto para unificarlos y eliminar duplicados viejos por local.</div>
+        <div class="preview-row" id="newImagePreviewBox" style="display:none;">
+          <img id="newImagePreview" class="preview-img" alt="Vista previa" />
+          <div style="flex:1;">
+            <strong style="font-size:0.88rem;">Vista previa</strong>
+            <div style="font-size:0.8rem;color:var(--muted);" id="newImageLabel">Lista para subir</div>
           </div>
-          <span class="badge badge-cat" id="unifySelectedCount">0 seleccionados</span>
+          <button type="button" class="btn-secondary btn-sm" onclick="clearNewImage()">Quitar</button>
         </div>
 
-        <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-          <input
-            type="search"
-            id="unifySearch"
-            placeholder="Filtrar por nombre (ej: harina, arroz, leche, aceite)..."
-            oninput="renderUnifyList()"
-            style="flex:1;min-width:220px;"
-          />
-          <button class="btn btn-outline btn-sm" onclick="clearUnifySelection()">Limpiar selección</button>
-        </div>
-
-        <div id="unifyList" class="unify-list"></div>
-
-        <div class="unify-controls">
-          <input
-            type="text"
-            id="unifyTargetName"
-            placeholder="Nombre final unificado (ej: Harina PAN Maíz Blanco 1kg)"
-          />
-          <select id="unifyTargetCat">
-            <option value="">(Mantener categoría)</option>
-            <option value="Alimentos">Alimentos</option>
-            <option value="Bebidas">Bebidas</option>
-            <option value="Lácteos">Lácteos</option>
-            <option value="Limpieza">Limpieza</option>
-            <option value="Higiene">Higiene</option>
-            <option value="Otros">Otros</option>
-          </select>
-          <button class="btn" onclick="applyUnifyProducts()">Unificar</button>
-        </div>
+        <button class="btn" onclick="addPrice()">Guardar precio</button>
       </div>
-    </section>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+          <h2 style="margin:0;">Precios publicados</h2>
+          <input type="text" id="searchPrices" placeholder="Buscar producto..." oninput="renderAllPrices()" style="max-width:240px;" />
+        </div>
+        <div id="allPricesList">Cargando...</div>
+      </div>
+    </div>
+
+    <!-- TAB: UNIFICAR -->
+    <div id="tab-unificar" class="tab-panel">
+      <div class="card">
+        <h2>Unificar nombres duplicados</h2>
+        <p style="font-size:0.88rem;color:var(--muted);margin-bottom:12px;">
+          Reemplaza todas las coincidencias de un nombre por otro en la tabla <code>prices</code>.
+        </p>
+        <div class="form-grid">
+          <input type="text" id="mergeFrom" placeholder="Nombre actual exacto" />
+          <input type="text" id="mergeTo" placeholder="Nuevo nombre unificado" />
+        </div>
+        <button class="btn" onclick="unifyProductNames()">Unificar nombres</button>
+      </div>
+    </div>
   </div>
-</div>
 
-<div class="toast hidden" id="toast"></div>
+  <!-- Input oculto reutilizable para cambiar foto de productos existentes -->
+  <input type="file" id="hiddenPhotoInput" accept="image/*" style="display:none;" />
 
-<script>
-  const SUPABASE_URL = 'https://xvopzxdmtsjuhjyfwdum.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_aXUFLvVrhuSuwoLf5Z11Gg_EzY5WAih';
-  const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  <div id="toast"></div>
 
-  let stores = [];
-  let prices = [];
-  let unifyGroups = [];
-  let selectedToUnify = new Set();
-  let editingStoreId = null;
-  let activeTab = 'pending';
+  <script>
+    // === CONFIGURA TUS DATOS DE SUPABASE ===
+    const SUPABASE_URL = 'TU_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
+    const STORAGE_BUCKET = 'products';
+    const DEFAULT_IMG = './logo.png';
 
-  function toggleDark() {
-    const isDark = document.body.classList.toggle('dark');
-    localStorage.setItem('pr_theme', isDark ? 'dark' : 'light');
-  }
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  function toast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg;
-    el.classList.remove('hidden');
-    clearTimeout(window._t);
-    window._t = setTimeout(() => el.classList.add('hidden'), 3200);
-  }
+    let storesCache = [];
+    let pricesCache = [];
+    let editingPriceId = null;
 
-  function getStoreName(id) {
-    return (stores.find(s => s.id === id) || {}).name || 'Local desconocido';
-  }
-
-  function switchTab(tabName) {
-    activeTab = tabName;
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tab === tabName);
-    });
-    document.querySelectorAll('.tab-pane').forEach(pane => {
-      pane.classList.toggle('hidden', pane.id !== `tab-${tabName}`);
-    });
-  }
-
-  async function init() {
-    if (localStorage.getItem('pr_theme') === 'dark') document.body.classList.add('dark');
-    const { data: { session } } = await sb.auth.getSession();
-    checkSession(session?.user || null);
-
-    sb.auth.onAuthStateChange((_event, session) => {
-      checkSession(session?.user || null);
-    });
-  }
-
-  async function checkSession(user) {
-    let isAdmin = false;
-    if (user) { const result = await sb.rpc('is_mango_admin'); isAdmin = !result.error && result.data === true; }
-    document.getElementById('loginCard').classList.toggle('hidden', isAdmin);
-    document.getElementById('adminPanel').classList.toggle('hidden', !isAdmin);
-    document.getElementById('btnLogout').classList.toggle('hidden', !user);
-
-    if (isAdmin) {
-      await loadAdminData();
-    } else if (user) {
-      toast('Esta cuenta no tiene permisos de administrador');
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2800);
     }
-  }
 
-  async function doLogin() {
-    const email = document.getElementById('loginEmail').value.trim();
-    const password = document.getElementById('loginPass').value;
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) return toast('Error: ' + error.message);
-  }
-
-  async function doLogout() {
-    await sb.auth.signOut();
-    toast('Sesión cerrada');
-  }
-
-  async function loadAdminData() {
-    const [stRes, prRes] = await Promise.all([
-      sb.from('stores').select('*').order('name'),
-      sb.from('prices').select('*').order('created_at', { ascending: false })
-    ]);
-
-    if (stRes.error) toast('Error locales: ' + stRes.error.message);
-    if (prRes.error) toast('Error precios: ' + prRes.error.message);
-
-    stores = stRes.data || [];
-    prices = prRes.data || [];
-
-    renderPendingStores();
-    renderAllStores();
-    renderStoreSelect();
-    renderPendingPrices();
-    renderAllPrices();
-    buildUnifyGroups();
-    updateStats();
-  }
-
-  function updateStats() {
-    const pStores = stores.filter(s => (s.status || 'aprobado') === 'pendiente').length;
-    const pPrices = prices.filter(p => p.status === 'pendiente').length;
-    document.getElementById('statPendingStores').textContent = pStores;
-    document.getElementById('statPendingPrices').textContent = pPrices;
-    document.getElementById('statUniqueProducts').textContent = unifyGroups.length;
-    document.getElementById('statTotalPrices').textContent = prices.length;
-
-    document.getElementById('tabPendingCount').textContent = pStores + pPrices;
-    document.getElementById('tabStoresCount').textContent = stores.length;
-    document.getElementById('tabPricesCount').textContent = prices.length;
-    document.getElementById('tabUnifyCount').textContent = unifyGroups.length;
-  }
-
-  // ---- LOCALES ----
-  function renderPendingStores() {
-    const el = document.getElementById('pendingStoresList');
-    const pending = stores.filter(s => (s.status || 'aprobado') === 'pendiente');
-    if (!pending.length) {
-      el.innerHTML = '<div class="empty">No hay supermercados pendientes por aprobar.</div>';
-      return;
+    function switchTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
     }
-    el.innerHTML = pending.map(s => `
-      <div class="item-row">
-        <div class="item-info">
-          <div class="item-name">${s.name} <span class="badge badge-pending">Pendiente</span></div>
-          <div class="item-meta">
-            <span>${s.address || 'Sin dirección'}</span>
-            <span>GPS: ${Number(s.lat).toFixed(5)}, ${Number(s.lng).toFixed(5)}</span>
-          </div>
-        </div>
-        <div class="item-actions">
-          <button class="btn btn-success btn-sm" onclick="updateStoreStatus('${s.id}', 'aprobado')">Aprobar</button>
-          <button class="btn btn-danger btn-sm" onclick="deleteStore('${s.id}')">Eliminar</button>
-        </div>
-      </div>
-    `).join('');
-  }
 
-  function renderAllStores() {
-    const el = document.getElementById('allStoresList');
-    if (!stores.length) {
-      el.innerHTML = '<div class="empty">No hay locales registrados.</div>';
-      return;
+    // === AUTENTICACIÓN ===
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) {
+        document.getElementById('authBox').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        document.getElementById('logoutBtn').style.display = 'inline-block';
+        await loadAll();
+      } else {
+        document.getElementById('authBox').style.display = 'block';
+        document.getElementById('app').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'none';
+      }
     }
-    el.innerHTML = stores.map(s => {
-      const badge = (s.status || 'aprobado') === 'aprobado'
-        ? '<span class="badge badge-ok">Aprobado</span>'
-        : '<span class="badge badge-pending">Pendiente</span>';
-      return `
-        <div class="item-row">
-          <div class="item-info">
-            <div class="item-name">${s.name} ${badge}</div>
-            <div class="item-meta">
-              <span>${s.address || 'Sin dirección'}</span>
-              <span>GPS: ${Number(s.lat || 0).toFixed(5)}, ${Number(s.lng || 0).toFixed(5)}</span>
+
+    async function login() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return toast('Error: ' + error.message);
+      toast('Sesión iniciada');
+      checkSession();
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      checkSession();
+    }
+
+    // === SUBIDA DE IMÁGENES A SUPABASE STORAGE ===
+    async function uploadProductImage(file) {
+      if (!file) return null;
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+      const { error } = await sb.storage
+        .from(STORAGE_BUCKET)
+        .upload(fileName, file, { cacheControl: '3600', upsert: false });
+
+      if (error) {
+        toast('Error subiendo imagen: ' + error.message);
+        return null;
+      }
+
+      const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(fileName);
+      return data.publicUrl;
+    }
+
+    function previewNewImage() {
+      const fileInput = document.getElementById('newPriceImageFile');
+      const urlInput = document.getElementById('newPriceImageUrl').value.trim();
+      const box = document.getElementById('newImagePreviewBox');
+      const img = document.getElementById('newImagePreview');
+      const label = document.getElementById('newImageLabel');
+
+      if (fileInput.files && fileInput.files[0]) {
+        const file = fileInput.files[0];
+        img.src = URL.createObjectURL(file);
+        label.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+        box.style.display = 'flex';
+      } else if (urlInput) {
+        img.src = urlInput;
+        label.textContent = 'Imagen desde URL';
+        box.style.display = 'flex';
+      } else {
+        box.style.display = 'none';
+      }
+    }
+
+    function clearNewImage() {
+      document.getElementById('newPriceImageFile').value = '';
+      document.getElementById('newPriceImageUrl').value = '';
+      document.getElementById('newImagePreviewBox').style.display = 'none';
+    }
+
+    // Botón "Cambiar foto" en productos existentes
+    function triggerChangePhoto(priceId) {
+      editingPriceId = priceId;
+      const input = document.getElementById('hiddenPhotoInput');
+      input.value = '';
+      input.click();
+    }
+
+    document.getElementById('hiddenPhotoInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file || !editingPriceId) return;
+
+      toast('Subiendo nueva foto...');
+      const image_url = await uploadProductImage(file);
+      if (!image_url) return;
+
+      const { error } = await sb
+        .from('prices')
+        .update({ image_url })
+        .eq('id', editingPriceId);
+
+      if (error) {
+        toast('Error al actualizar foto: ' + error.message);
+      } else {
+        toast('Foto actualizada correctamente');
+        await loadPrices();
+      }
+      editingPriceId = null;
+    });
+
+    async function removePhoto(priceId) {
+      const { error } = await sb
+        .from('prices')
+        .update({ image_url: null })
+        .eq('id', priceId);
+      if (error) return toast('Error: ' + error.message);
+      toast('Foto eliminada del producto');
+      await loadPrices();
+    }
+
+    // === CARGA DE DATOS ===
+    async function loadAll() {
+      await loadStores();
+      await loadPrices();
+    }
+
+    async function loadStores() {
+      const { data, error } = await sb.from('stores').select('*').order('name');
+      if (error) return toast('Error cargando locales: ' + error.message);
+      storesCache = data || [];
+
+      const select = document.getElementById('newPriceStore');
+      select.innerHTML = storesCache.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+      const list = document.getElementById('storesList');
+      list.innerHTML = storesCache.length
+        ? storesCache.map(s => `
+            <div class="list-item">
+              <div class="item-info">
+                <strong>${s.name}</strong>
+                <span>${s.address || 'Sin dirección'} · ID: ${s.id}</span>
+              </div>
+            </div>
+          `).join('')
+        : '<span style="color:var(--muted);">No hay locales registrados.</span>';
+    }
+
+    async function loadPrices() {
+      const { data, error } = await sb
+        .from('prices')
+        .select('*, stores(name)')
+        .order('created_at', { ascending: false });
+
+      if (error) return toast('Error cargando precios: ' + error.message);
+      pricesCache = data || [];
+      renderPending();
+      renderAllPrices();
+    }
+
+    function renderPending() {
+      const pending = pricesCache.filter(p => p.status === 'pendiente');
+      const el = document.getElementById('pendingList');
+      if (!pending.length) {
+        el.innerHTML = '<span style="color:var(--muted);">No hay precios pendientes.</span>';
+        return;
+      }
+      el.innerHTML = pending.map(p => `
+        <div class="list-item">
+          <div class="item-left">
+            <img class="item-thumb" src="${p.image_url || DEFAULT_IMG}" alt="${p.product_name}" onerror="this.src='${DEFAULT_IMG}'" />
+            <div class="item-info">
+              <strong>${p.product_name} — $${Number(p.price_usd).toFixed(2)}</strong>
+              <span>${p.stores?.name || 'Local'} · ${p.category || 'Sin categoría'}</span>
             </div>
           </div>
           <div class="item-actions">
-            ${(s.status || 'aprobado') !== 'aprobado' ? `<button class="btn btn-success btn-sm" onclick="updateStoreStatus('${s.id}', 'aprobado')">Aprobar</button>` : ''}
-            <button class="btn btn-outline btn-sm" onclick="startEditStore('${s.id}')">Editar</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteStore('${s.id}')">Eliminar</button>
+            <button class="btn-success btn-sm" onclick="updateStatus('${p.id}', 'aprobado')">Aprobar</button>
+            <button class="btn-danger btn-sm" onclick="deletePrice('${p.id}')">Rechazar</button>
           </div>
         </div>
-      `;
-    }).join('');
-  }
-
-  function renderStoreSelect() {
-    const sel = document.getElementById('newPriceStore');
-    const current = sel.value;
-    sel.innerHTML = '<option value="">Selecciona un local...</option>' +
-      stores.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
-    if (current) sel.value = current;
-  }
-
-  function startEditStore(id) {
-    const s = stores.find(x => x.id === id);
-    if (!s) return;
-
-    editingStoreId = id;
-    document.getElementById('newStoreName').value = s.name || '';
-    document.getElementById('newStoreAddress').value = s.address || '';
-    document.getElementById('newStoreLat').value = s.lat ?? '';
-    document.getElementById('newStoreLng').value = s.lng ?? '';
-
-    document.getElementById('btnSaveStore').textContent = 'Guardar cambios';
-    document.getElementById('btnCancelEditStore').classList.remove('hidden');
-    switchTab('stores');
-    document.getElementById('newStoreName').focus();
-    toast('Editando: ' + s.name);
-  }
-
-  function cancelEditStore() {
-    editingStoreId = null;
-    document.getElementById('newStoreName').value = '';
-    document.getElementById('newStoreAddress').value = '';
-    document.getElementById('newStoreLat').value = '';
-    document.getElementById('newStoreLng').value = '';
-
-    document.getElementById('btnSaveStore').textContent = '+ Añadir local';
-    document.getElementById('btnCancelEditStore').classList.add('hidden');
-  }
-
-  async function saveStore() {
-    const name = document.getElementById('newStoreName').value.trim();
-    const address = document.getElementById('newStoreAddress').value.trim();
-    const lat = parseFloat(document.getElementById('newStoreLat').value);
-    const lng = parseFloat(document.getElementById('newStoreLng').value);
-
-    if (!name) return toast('Escribe el nombre del local');
-
-    const payload = {
-      name,
-      address: address || null,
-      lat: isNaN(lat) ? 0 : lat,
-      lng: isNaN(lng) ? 0 : lng
-    };
-
-    if (editingStoreId) {
-      const { error } = await sb.from('stores').update(payload).eq('id', editingStoreId);
-      if (error) return toast('Error al actualizar local: ' + error.message);
-      toast('Local actualizado correctamente');
-    } else {
-      payload.status = 'aprobado';
-      const { error } = await sb.from('stores').insert(payload);
-      if (error) return toast('Error al añadir local: ' + error.message);
-      toast('Local añadido correctamente');
+      `).join('');
     }
 
-    cancelEditStore();
-    await loadAdminData();
-  }
+    function renderAllPrices() {
+      const q = document.getElementById('searchPrices').value.trim().toLowerCase();
+      const approved = pricesCache.filter(p =>
+        p.status === 'aprobado' &&
+        (!q || (p.product_name || '').toLowerCase().includes(q) || (p.stores?.name || '').toLowerCase().includes(q))
+      );
 
-  async function updateStoreStatus(id, status) {
-    const { error } = await sb.from('stores').update({ status }).eq('id', id);
-    if (error) return toast('Error: ' + error.message);
-    toast('Local actualizado a: ' + status);
-    await loadAdminData();
-  }
-
-  async function deleteStore(id) {
-    if (!confirm('¿Eliminar este local permanentemente?')) return;
-    const { error } = await sb.from('stores').delete().eq('id', id);
-    if (error) return toast('Error: ' + error.message);
-    if (editingStoreId === id) cancelEditStore();
-    toast('Local eliminado');
-    await loadAdminData();
-  }
-
-  // ---- PRECIOS / PRODUCTOS ----
-  function renderPendingPrices() {
-    const el = document.getElementById('pendingPricesList');
-    const pending = prices.filter(p => p.status === 'pendiente');
-    if (!pending.length) {
-      el.innerHTML = '<div class="empty">No hay precios pendientes de verificación.</div>';
-      return;
-    }
-    el.innerHTML = pending.map(p => `
-      <div class="item-row">
-        <div class="item-info">
-          <div class="item-name">${p.product_name} <span class="badge badge-cat">${p.category || 'Otros'}</span></div>
-          <div class="item-meta">
-            <span><b>${getStoreName(p.store_id)}</b></span>
-            <span>$${Number(p.price_usd).toFixed(2)}</span>
-            <span>${new Date(p.created_at).toLocaleString('es-VE')}</span>
-          </div>
-        </div>
-        <div class="item-actions">
-          <button class="btn btn-success btn-sm" onclick="updatePriceStatus('${p.id}', 'aprobado')">Aprobar</button>
-          <button class="btn btn-danger btn-sm" onclick="updatePriceStatus('${p.id}', 'falso')">Rechazar</button>
-          <button class="btn btn-outline btn-sm" onclick="deletePrice('${p.id}')">Borrar</button>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  function renderAllPrices() {
-    const el = document.getElementById('allPricesList');
-    const q = (document.getElementById('priceSearch').value || '').toLowerCase().trim();
-    const list = prices.filter(p => {
-      if (!q) return true;
-      const storeName = getStoreName(p.store_id).toLowerCase();
-      return (p.product_name || '').toLowerCase().includes(q) || storeName.includes(q);
-    }).slice(0, 120);
-
-    if (!list.length) {
-      el.innerHTML = '<div class="empty">No se encontraron productos.</div>';
-      return;
-    }
-
-    el.innerHTML = list.map(p => `
-      <div class="item-row">
-        <div class="item-info">
-          <div class="item-name">${p.product_name} <span class="badge badge-cat">${p.category || 'Otros'}</span></div>
-          <div class="item-meta">
-            <span><b>${getStoreName(p.store_id)}</b></span>
-            <span>$${Number(p.price_usd).toFixed(2)}</span>
-            <span>${p.status || 'aprobado'}</span>
-          </div>
-        </div>
-        <div class="item-actions">
-          <button class="btn btn-outline btn-sm" onclick="editPriceValue('${p.id}', ${Number(p.price_usd)})">Editar $</button>
-          <button class="btn btn-danger btn-sm" onclick="deletePrice('${p.id}')">Borrar</button>
-        </div>
-      </div>
-    `).join('');
-  }
-
-  async function addPrice() {
-    const store_id = document.getElementById('newPriceStore').value;
-    const product_name = document.getElementById('newPriceName').value.trim();
-    const category = document.getElementById('newPriceCat').value;
-    const price_usd = parseFloat(document.getElementById('newPriceUsd').value);
-
-    if (!store_id) return toast('Selecciona un supermercado');
-    if (!product_name) return toast('Escribe el nombre del producto');
-    if (isNaN(price_usd) || price_usd <= 0) return toast('Ingresa un precio válido');
-
-    const { error } = await sb.from('prices').insert({
-      store_id,
-      product_name,
-      category,
-      price_usd,
-      status: 'aprobado',
-      product_image_url: document.getElementById('newPriceImage').value.trim() || null
-    });
-
-    if (error) return toast('Error al añadir precio: ' + error.message);
-
-    document.getElementById('newPriceName').value = '';
-    document.getElementById('newPriceUsd').value = '';
-    document.getElementById('newPriceImage').value = '';
-    toast('Producto añadido correctamente');
-    await loadAdminData();
-  }
-
-  async function editPriceValue(id, currentPrice) {
-    const val = prompt('Nuevo precio en USD:', currentPrice.toFixed(2));
-    if (val === null) return;
-    const num = parseFloat(val);
-    if (isNaN(num) || num <= 0) return toast('Precio inválido');
-
-    const { error } = await sb.from('prices').update({ price_usd: num }).eq('id', id);
-    if (error) return toast('Error al actualizar precio: ' + error.message);
-    toast('Precio actualizado a $' + num.toFixed(2));
-    await loadAdminData();
-  }
-
-  async function updatePriceStatus(id, status) {
-    const { error } = await sb.from('prices').update({ status }).eq('id', id);
-    if (error) return toast('Error: ' + error.message);
-    toast('Precio marcado como: ' + status);
-    await loadAdminData();
-  }
-
-  async function deletePrice(id) {
-    if (!confirm('¿Eliminar este precio permanentemente?')) return;
-    const { error } = await sb.from('prices').delete().eq('id', id);
-    if (error) return toast('Error al borrar: ' + error.message);
-    toast('Precio eliminado');
-    await loadAdminData();
-  }
-
-  // ---- UNIFICAR PRODUCTOS ----
-  function buildUnifyGroups() {
-    const map = {};
-    for (const row of prices) {
-      if (row.status === 'falso') continue;
-      const name = (row.product_name || '').trim();
-      if (!name) continue;
-      if (!map[name]) map[name] = { name, count: 0, stores: new Set(), category: row.category || 'Otros' };
-      map[name].count++;
-      map[name].stores.add(row.store_id);
-    }
-    unifyGroups = Object.values(map).sort((a, b) => a.name.localeCompare(b.name));
-    renderUnifyList();
-  }
-
-  function renderUnifyList() {
-    const q = (document.getElementById('unifySearch').value || '').toLowerCase().trim();
-    const container = document.getElementById('unifyList');
-    const filtered = q
-      ? unifyGroups.filter(g => g.name.toLowerCase().includes(q))
-      : unifyGroups;
-
-    document.getElementById('unifySelectedCount').textContent = `${selectedToUnify.size} seleccionados`;
-
-    if (!filtered.length) {
-      container.innerHTML = '<div class="empty">No hay productos que coincidan.</div>';
-      return;
-    }
-
-    container.innerHTML = filtered.map(g => {
-      const checked = selectedToUnify.has(g.name) ? 'checked' : '';
-      const safeName = g.name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-      return `
-        <label class="unify-item">
-          <input type="checkbox" ${checked} onchange="toggleUnifyItem('${safeName}', this.checked)" />
-          <span style="flex:1;"><b>${g.name}</b></span>
-          <span class="badge badge-cat">${g.category}</span>
-          <span style="font-size:0.74rem;color:var(--muted);white-space:nowrap;">${g.stores.size} local(es) • ${g.count} reg.</span>
-        </label>
-      `;
-    }).join('');
-  }
-
-  function toggleUnifyItem(name, isChecked) {
-    if (isChecked) {
-      selectedToUnify.add(name);
-      const target = document.getElementById('unifyTargetName');
-      if (!target.value.trim()) target.value = name;
-    } else {
-      selectedToUnify.delete(name);
-    }
-    document.getElementById('unifySelectedCount').textContent = `${selectedToUnify.size} seleccionados`;
-  }
-
-  function clearUnifySelection() {
-    selectedToUnify.clear();
-    document.getElementById('unifyTargetName').value = '';
-    document.getElementById('unifyTargetCat').value = '';
-    renderUnifyList();
-  }
-
-  async function applyUnifyProducts() {
-    const names = Array.from(selectedToUnify);
-    const newName = document.getElementById('unifyTargetName').value.trim();
-    const newCat = document.getElementById('unifyTargetCat').value;
-
-    if (names.length < 2) {
-      return toast('Selecciona al menos 2 nombres para unificar');
-    }
-    if (!newName) {
-      return toast('Escribe el nombre final unificado');
-    }
-
-    const ok = confirm(
-      `¿Unificar ${names.length} nombres en "${newName}"?\n` +
-      `(Si un supermercado tiene varios registros, se dejará solo el más reciente)\n\n- ${names.join('\n- ')}`
-    );
-    if (!ok) return;
-
-    const payload = { product_name: newName };
-    if (newCat) payload.category = newCat;
-
-    const { error: updErr } = await sb
-      .from('prices')
-      .update(payload)
-      .in('product_name', names);
-
-    if (updErr) {
-      return toast('Error al unificar: ' + updErr.message);
-    }
-
-    const { data: rows, error: selErr } = await sb
-      .from('prices')
-      .select('id, store_id, created_at')
-      .eq('product_name', newName)
-      .order('created_at', { ascending: false });
-
-    if (selErr) {
-      toast('Unificado, pero error al revisar duplicados: ' + selErr.message);
-      clearUnifySelection();
-      await loadAdminData();
-      return;
-    }
-
-    const seenStores = new Set();
-    const idsToDelete = [];
-
-    for (const r of (rows || [])) {
-      if (seenStores.has(r.store_id)) {
-        idsToDelete.push(r.id);
-      } else {
-        seenStores.add(r.store_id);
+      const el = document.getElementById('allPricesList');
+      if (!approved.length) {
+        el.innerHTML = '<span style="color:var(--muted);">No se encontraron productos.</span>';
+        return;
       }
+
+      el.innerHTML = approved.map(p => `
+        <div class="list-item">
+          <div class="item-left">
+            <img class="item-thumb" src="${p.image_url || DEFAULT_IMG}" alt="${p.product_name}" onerror="this.src='${DEFAULT_IMG}'" />
+            <div class="item-info">
+              <strong>${p.product_name} — $${Number(p.price_usd).toFixed(2)}</strong>
+              <span>${p.stores?.name || 'Local'} · ${p.category || 'Sin categoría'}</span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="btn-secondary btn-sm" onclick="triggerChangePhoto('${p.id}')">📷 Cambiar foto</button>
+            ${p.image_url ? `<button class="btn-secondary btn-sm" onclick="removePhoto('${p.id}')">Quitar foto</button>` : ''}
+            <button class="btn-danger btn-sm" onclick="deletePrice('${p.id}')">Eliminar</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    if (idsToDelete.length > 0) {
-      const { error: delErr } = await sb
+    // === ACCIONES ===
+    async function addStore() {
+      const name = document.getElementById('storeName').value.trim();
+      const address = document.getElementById('storeAddress').value.trim();
+      if (!name) return toast('Escribe el nombre del local');
+
+      const { error } = await sb.from('stores').insert({ name, address, status: 'activo' });
+      if (error) return toast('Error: ' + error.message);
+
+      document.getElementById('storeName').value = '';
+      document.getElementById('storeAddress').value = '';
+      toast('Local guardado');
+      await loadStores();
+    }
+
+    async function addPrice() {
+      const store_id = document.getElementById('newPriceStore').value;
+      const product_name = document.getElementById('newPriceName').value.trim();
+      const category = document.getElementById('newPriceCategory').value;
+      const price_usd = parseFloat(document.getElementById('newPriceUsd').value);
+
+      if (!store_id || !product_name || isNaN(price_usd)) {
+        return toast('Completa local, producto y precio');
+      }
+
+      const fileInput = document.getElementById('newPriceImageFile');
+      const urlInput = document.getElementById('newPriceImageUrl').value.trim();
+
+      let image_url = urlInput || null;
+      if (fileInput.files && fileInput.files[0]) {
+        toast('Subiendo imagen...');
+        image_url = await uploadProductImage(fileInput.files[0]);
+      }
+
+      const { error } = await sb.from('prices').insert({
+        store_id,
+        product_name,
+        category,
+        price_usd,
+        image_url,
+        status: 'aprobado'
+      });
+
+      if (error) return toast('Error guardando precio: ' + error.message);
+
+      document.getElementById('newPriceName').value = '';
+      document.getElementById('newPriceUsd').value = '';
+      clearNewImage();
+      toast('Precio guardado');
+      await loadPrices();
+    }
+
+    async function updateStatus(id, status) {
+      const { error } = await sb.from('prices').update({ status }).eq('id', id);
+      if (error) return toast('Error: ' + error.message);
+      toast('Estado actualizado');
+      await loadPrices();
+    }
+
+    async function deletePrice(id) {
+      if (!confirm('¿Eliminar este registro?')) return;
+      const { error } = await sb.from('prices').delete().eq('id', id);
+      if (error) return toast('Error: ' + error.message);
+      toast('Registro eliminado');
+      await loadPrices();
+    }
+
+    async function unifyProductNames() {
+      const from = document.getElementById('mergeFrom').value.trim();
+      const to = document.getElementById('mergeTo').value.trim();
+      if (!from || !to) return toast('Completa ambos nombres');
+
+      const { error } = await sb
         .from('prices')
-        .delete()
-        .in('id', idsToDelete);
+        .update({ product_name: to })
+        .ilike('product_name', from);
 
-      if (delErr) {
-        toast('Unificado, pero no se pudieron borrar duplicados: ' + delErr.message);
-      } else {
-        toast(`Unificados en "${newName}" • ${idsToDelete.length} duplicado(s) eliminado(s)`);
-      }
-    } else {
-      toast(`Unificados en "${newName}"`);
+      if (error) return toast('Error: ' + error.message);
+      document.getElementById('mergeFrom').value = '';
+      document.getElementById('mergeTo').value = '';
+      toast('Nombres unificados');
+      await loadPrices();
     }
 
-    clearUnifySelection();
-    await loadAdminData();
-  }
-
-  init();
-</script>
+    checkSession();
+  </script>
 </body>
 </html>
