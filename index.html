@@ -12,485 +12,148 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-alt: #f1f5f9;
-      --text: #0f172a;
-      --text-secondary: #475569;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #ea580c;
-      --primary-bright: #f97316;
-      --primary-soft: #fff7ed;
-      --primary-border: #fed7aa;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --success: #059669;
-      --success-soft: #ecfdf5;
-      --danger: #dc2626;
-      --header-bg: rgba(255, 255, 255, 0.85);
-      --nav-bg: rgba(255, 255, 255, 0.9);
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.08);
-      --shadow-lg: 0 16px 40px -10px rgba(15, 23, 42, 0.16);
-      --radius: 20px;
-      --radius-sm: 12px;
+      --bg: #f8fafc; --surface: #ffffff; --surface-alt: #f1f5f9;
+      --text: #0f172a; --text-secondary: #475569; --muted: #64748b; --border: #e2e8f0;
+      --primary: #ea580c; --primary-bright: #f97316; --primary-soft: #fff7ed; --primary-border: #fed7aa;
+      --accent: #2563eb; --accent-soft: #eff6ff; --success: #059669; --success-soft: #ecfdf5; --danger: #dc2626;
+      --header-bg: rgba(255, 255, 255, 0.85); --nav-bg: rgba(255, 255, 255, 0.9);
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04); --shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px -10px rgba(15, 23, 42, 0.16); --radius: 20px; --radius-sm: 12px;
     }
-
     body.dark {
-      --bg: #0b1120;
-      --surface: #111827;
-      --surface-alt: #1e293b;
-      --text: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --muted: #94a3b8;
-      --border: #1e293b;
-      --primary: #fb923c;
-      --primary-bright: #fdba74;
-      --primary-soft: rgba(249, 115, 22, 0.14);
-      --primary-border: rgba(249, 115, 22, 0.35);
-      --accent: #60a5fa;
-      --accent-soft: rgba(59, 130, 246, 0.15);
-      --success: #34d399;
-      --success-soft: rgba(16, 185, 129, 0.14);
-      --header-bg: rgba(11, 17, 32, 0.85);
-      --nav-bg: rgba(17, 24, 39, 0.92);
-      --shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.5);
+      --bg: #0b1120; --surface: #111827; --surface-alt: #1e293b;
+      --text: #f1f5f9; --text-secondary: #cbd5e1; --muted: #94a3b8; --border: #1e293b;
+      --primary: #fb923c; --primary-bright: #fdba74; --primary-soft: rgba(249, 115, 22, 0.14); --primary-border: rgba(249, 115, 22, 0.35);
+      --accent: #60a5fa; --accent-soft: rgba(59, 130, 246, 0.15); --success: #34d399; --success-soft: rgba(16, 185, 129, 0.14);
+      --header-bg: rgba(11, 17, 32, 0.85); --nav-bg: rgba(17, 24, 39, 0.92); --shadow: 0 8px 28px -8px rgba(0, 0, 0, 0.5);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 108px;
-      min-height: 100vh;
-      transition: background 0.2s, color 0.2s;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 152px; min-height: 100vh; transition: background 0.2s, color 0.2s; }
     svg { display: block; flex-shrink: 0; }
 
-    /* HEADER */
-    header {
-      position: sticky; top: 0; z-index: 500;
-      background: var(--header-bg);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-    }
-    .header-inner {
-      max-width: 780px; margin: 0 auto;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-    }
-    .brand {
-      display: flex; align-items: center; gap: 10px;
-      font-weight: 800; font-size: 1.08rem; letter-spacing: -0.025em;
-    }
-    .brand-logo {
-      width: 38px; height: 38px; border-radius: 12px;
-      object-fit: contain; background: #fff; padding: 2px;
-      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
-      border: 1px solid var(--primary-border);
-    }
-    .brand-sub {
-      display: block; font-size: 0.68rem; font-weight: 600;
-      color: var(--muted); letter-spacing: 0.01em; margin-top: -1px;
-    }
+    header { position: sticky; top: 0; z-index: 500; background: var(--header-bg); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); padding: 12px 16px; }
+    .header-inner { max-width: 780px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.08rem; letter-spacing: -0.025em; }
+    .brand-logo { width: 38px; height: 38px; border-radius: 12px; object-fit: contain; background: #fff; padding: 2px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25); border: 1px solid var(--primary-border); }
+    .brand-sub { display: block; font-size: 0.68rem; font-weight: 600; color: var(--muted); letter-spacing: 0.01em; margin-top: -1px; }
     .header-actions { display: flex; align-items: center; gap: 7px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: var(--surface-alt); color: var(--text);
-      border: 1px solid var(--border);
-      padding: 7px 12px; border-radius: 999px;
-      font-size: 0.76rem; font-weight: 700; cursor: pointer;
-      transition: 0.15s; white-space: nowrap;
-    }
+    .pill { display: inline-flex; align-items: center; gap: 5px; background: var(--surface-alt); color: var(--text); border: 1px solid var(--border); padding: 7px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; cursor: pointer; transition: 0.15s; white-space: nowrap; }
     .pill:hover { border-color: var(--primary-bright); }
-    .pill-rate {
-      background: var(--primary-soft); color: var(--primary);
-      border-color: var(--primary-border);
-    }
-    .pill-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: var(--primary-bright);
-    }
-    .pill-icon {
-      width: 34px; height: 34px; padding: 0;
-      justify-content: center; border-radius: 50%;
-    }
-    .pill-auth {
-      background: var(--text); color: var(--bg);
-      border-color: transparent;
-    }
+    .pill-rate { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .pill-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary-bright); }
+    .pill-icon { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; }
+    .pill-auth { background: var(--text); color: var(--bg); border-color: transparent; }
 
-    /* CONTAINER */
     .container { max-width: 780px; margin: 0 auto; padding: 18px 16px; }
-
-    /* CARDS */
-    .store-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow-sm);
-      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-    }
-    .store-bar-label {
-      display: flex; align-items: center; gap: 7px;
-      font-size: 0.8rem; font-weight: 700; color: var(--primary);
-      white-space: nowrap;
-    }
+    .store-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .store-bar-label { display: flex; align-items: center; gap: 7px; font-size: 0.8rem; font-weight: 700; color: var(--primary); white-space: nowrap; }
     .store-bar select { flex: 1; min-width: 200px; }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: var(--shadow);
-    }
-    .card-header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
-    }
-    .card-title {
-      font-size: 1rem; font-weight: 800; letter-spacing: -0.015em;
-      display: flex; align-items: center; gap: 8px;
-    }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .card-title { font-size: 1rem; font-weight: 800; letter-spacing: -0.015em; display: flex; align-items: center; gap: 8px; }
     .card-title svg { color: var(--primary); }
     .card-subtitle { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
 
-    /* INPUTS */
     .search-wrap { position: relative; margin-bottom: 12px; }
-    .search-icon {
-      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
-      color: var(--muted); pointer-events: none;
-    }
-    .search-box {
-      width: 100%; padding: 13px 16px 13px 42px;
-      border: 1.5px solid var(--border); border-radius: 14px;
-      font-size: 0.94rem; font-weight: 500;
-      background: var(--surface-alt); color: var(--text);
-      outline: none; transition: 0.15s;
-    }
-    .search-box:focus {
-      border-color: var(--primary-bright);
-      background: var(--surface);
-      box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.14);
-    }
-    select, input:not(.search-box) {
-      width: 100%; padding: 11px 13px;
-      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
-      font-size: 0.92rem; font-weight: 500;
-      background: var(--surface); color: var(--text); outline: none;
-      transition: 0.15s;
-    }
+    .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-box { width: 100%; padding: 13px 16px 13px 42px; border: 1.5px solid var(--border); border-radius: 14px; font-size: 0.94rem; font-weight: 500; background: var(--surface-alt); color: var(--text); outline: none; transition: 0.15s; }
+    .search-box:focus { border-color: var(--primary-bright); background: var(--surface); box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.14); }
+    select, input:not(.search-box) { width: 100%; padding: 11px 13px; border: 1.5px solid var(--border); border-radius: var(--radius-sm); font-size: 0.92rem; font-weight: 500; background: var(--surface); color: var(--text); outline: none; transition: 0.15s; }
     select:focus, input:focus { border-color: var(--primary-bright); }
 
-    /* CHIPS */
-    .chips {
-      display: flex; gap: 8px; overflow-x: auto;
-      padding: 2px 0 12px; scrollbar-width: none;
-    }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; }
     .chips::-webkit-scrollbar { display: none; }
-    .chip {
-      white-space: nowrap; padding: 7px 14px; border-radius: 999px;
-      font-size: 0.8rem; font-weight: 700; cursor: pointer;
-      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-secondary);
-      transition: 0.15s;
-    }
-    .chip:hover { border-color: var(--primary-bright); }
-    .chip.active {
-      background: var(--primary); color: #fff; border-color: var(--primary);
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28);
-    }
+    .chip { white-space: nowrap; padding: 7px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-secondary); transition: 0.15s; }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 4px 12px rgba(234, 88, 12, 0.28); }
 
-    .product-photo {
-      width: 58px; height: 58px; object-fit: cover; border-radius: 12px;
-      background: var(--surface-alt); border: 1px solid var(--border); flex-shrink: 0;
-    }
-    .product-photo.is-fallback {
-      object-fit: contain; padding: 8px; opacity: 0.78; background: #fff;
-    }
-    .product-actions { display:flex;gap:5px;align-items:center;margin-top:7px;flex-wrap:wrap; }
-    .mini-action { border:1px solid var(--border);background:var(--surface-alt);color:var(--text-secondary);border-radius:8px;padding:5px 8px;font-size:.7rem;font-weight:700;cursor:pointer; }
-    .mini-action.active { color:var(--primary);border-color:var(--primary-border);background:var(--primary-soft); }
-    .favorite-filter { margin-bottom:10px; }
+    .product-photo { width: 58px; height: 58px; object-fit: cover; border-radius: 12px; background: var(--surface-alt); border: 1px solid var(--border); flex-shrink: 0; }
+    .product-photo.is-fallback { object-fit: contain; padding: 8px; opacity: 0.78; background: #fff; }
+    .product-actions { display: flex; gap: 5px; align-items: center; margin-top: 7px; flex-wrap: wrap; }
+    .mini-action { border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-secondary); border-radius: 8px; padding: 5px 8px; font-size: .7rem; font-weight: 700; cursor: pointer; }
+    .mini-action.active { color: var(--primary); border-color: var(--primary-border); background: var(--primary-soft); }
+    .favorite-filter { margin-bottom: 10px; }
 
-    /* PRODUCT ROWS */
     .product-list { display: flex; flex-direction: column; gap: 8px; }
-    .product-card {
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      background: var(--surface);
-      overflow: hidden;
-      transition: 0.15s;
-    }
-    .product-card:hover {
-      border-color: var(--primary-border);
-      box-shadow: var(--shadow-sm);
-    }
-    .product-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 13px 14px;
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      background: var(--surface);
-      transition: 0.15s;
-    }
-    .product-card .product-row {
-      border: none;
-      border-radius: 0;
-    }
-    .product-row.best-deal {
-      border-color: var(--primary-border);
-      background: var(--primary-soft);
-    }
+    .product-card { border: 1px solid var(--border); border-radius: 15px; background: var(--surface); overflow: hidden; transition: 0.15s; }
+    .product-card:hover { border-color: var(--primary-border); box-shadow: var(--shadow-sm); }
+    .product-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; border: 1px solid var(--border); border-radius: 15px; background: var(--surface); transition: 0.15s; }
+    .product-card .product-row { border: none; border-radius: 0; }
+    .product-row.best-deal { border-color: var(--primary-border); background: var(--primary-soft); }
     .p-info { min-width: 0; flex: 1; }
-    .p-name {
-      font-weight: 700; font-size: 0.93rem; color: var(--text);
-      line-height: 1.3; word-break: break-word;
-    }
-    .p-meta {
-      font-size: 0.76rem; color: var(--muted); margin-top: 4px;
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    }
-    .p-badge {
-      display: inline-flex; align-items: center;
-      background: var(--surface-alt); color: var(--text-secondary);
-      padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 0.68rem;
-    }
-    .p-dist {
-      display: inline-flex; align-items: center;
-      background: var(--accent-soft); color: var(--accent);
-      padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.7rem;
-    }
-    .p-toggle {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: var(--primary-soft); color: var(--primary);
-      border: 1px solid var(--primary-border);
-      padding: 2px 8px; border-radius: 999px;
-      font-size: 0.7rem; font-weight: 700; cursor: pointer;
-    }
+    .p-name { font-weight: 700; font-size: 0.93rem; color: var(--text); line-height: 1.3; word-break: break-word; }
+    .p-meta { font-size: 0.76rem; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .p-badge { display: inline-flex; align-items: center; background: var(--surface-alt); color: var(--text-secondary); padding: 2px 8px; border-radius: 6px; font-weight: 700; font-size: 0.68rem; }
+    .p-dist { display: inline-flex; align-items: center; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.7rem; }
+    .p-toggle { display: inline-flex; align-items: center; gap: 4px; background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700; cursor: pointer; }
     .p-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-    .p-price {
-      font-weight: 800; color: var(--primary); font-size: 1.02rem;
-      text-align: right; line-height: 1.15; letter-spacing: -0.02em;
-    }
+    .p-price { font-weight: 800; color: var(--primary); font-size: 1.02rem; text-align: right; line-height: 1.15; letter-spacing: -0.02em; }
     .p-bs { font-size: 0.72rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
 
-    /* DESPLEGABLE DE PRECIOS POR SUPERMERCADO */
-    .p-stores-drawer {
-      border-top: 1px dashed var(--border);
-      background: var(--surface-alt);
-      padding: 8px 14px 10px;
-      display: flex; flex-direction: column; gap: 6px;
-    }
-    .p-store-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 8px 10px; border-radius: 10px;
-      background: var(--surface); border: 1px solid var(--border);
-      font-size: 0.82rem;
-    }
-    .p-store-item.cheapest {
-      border-color: var(--primary-border);
-      background: var(--primary-soft);
-    }
+    .p-stores-drawer { border-top: 1px dashed var(--border); background: var(--surface-alt); padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 6px; }
+    .p-store-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: 0.82rem; }
+    .p-store-item.cheapest { border-color: var(--primary-border); background: var(--primary-soft); }
     .p-store-name { font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .p-store-price { font-weight: 800; color: var(--primary); text-align: right; white-space: nowrap; }
     .p-store-price small { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 600; }
 
-    /* COMPARADOR A vs B */
-    .vs-selectors {
-      display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center;
-      margin-bottom: 14px;
-    }
-    .vs-badge {
-      font-size: 0.75rem; font-weight: 800; color: var(--primary);
-      background: var(--primary-soft); border: 1px solid var(--primary-border);
-      padding: 6px 9px; border-radius: 999px;
-    }
-    .vs-summary {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;
-    }
-    .vs-box {
-      border: 1.5px solid var(--border); border-radius: 14px; padding: 12px;
-      background: var(--surface-alt); text-align: center;
-    }
-    .vs-box.winner {
-      border-color: var(--primary-bright);
-      background: var(--primary-soft);
-    }
+    .vs-selectors { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin-bottom: 14px; }
+    .vs-badge { font-size: 0.75rem; font-weight: 800; color: var(--primary); background: var(--primary-soft); border: 1px solid var(--primary-border); padding: 6px 9px; border-radius: 999px; }
+    .vs-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .vs-box { border: 1.5px solid var(--border); border-radius: 14px; padding: 12px; background: var(--surface-alt); text-align: center; }
+    .vs-box.winner { border-color: var(--primary-bright); background: var(--primary-soft); }
     .vs-box-name { font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
     .vs-box-total { font-size: 1.25rem; font-weight: 800; color: var(--primary); letter-spacing: -0.02em; }
     .vs-box-bs { font-size: 0.74rem; color: var(--muted); font-weight: 600; }
     .vs-box-meta { font-size: 0.72rem; color: var(--text-secondary); margin-top: 6px; font-weight: 600; }
-    .vs-diff-banner {
-      background: var(--success-soft); color: var(--success);
-      border: 1px solid rgba(16, 185, 129, 0.25);
-      border-radius: 12px; padding: 10px 12px;
-      font-size: 0.82rem; font-weight: 700; text-align: center;
-      margin-bottom: 12px;
-    }
+    .vs-diff-banner { background: var(--success-soft); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 12px; padding: 10px 12px; font-size: 0.82rem; font-weight: 700; text-align: center; margin-bottom: 12px; }
     .vs-table { display: flex; flex-direction: column; gap: 6px; }
-    .vs-row {
-      display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; align-items: center;
-      padding: 9px 11px; border: 1px solid var(--border); border-radius: 11px;
-      font-size: 0.78rem; background: var(--surface);
-    }
-    .vs-row-head {
-      background: var(--surface-alt); font-weight: 800; color: var(--muted);
-      font-size: 0.72rem;
-    }
+    .vs-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 8px; align-items: center; padding: 9px 11px; border: 1px solid var(--border); border-radius: 11px; font-size: 0.78rem; background: var(--surface); }
+    .vs-row-head { background: var(--surface-alt); font-weight: 800; color: var(--muted); font-size: 0.72rem; }
     .vs-cell-win { color: var(--success); font-weight: 800; }
     .vs-cell-miss { color: var(--muted); font-style: italic; }
 
-    /* BUTTONS */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      border: none; border-radius: 11px; padding: 9px 14px;
-      font-weight: 700; font-size: 0.82rem; cursor: pointer;
-      background: var(--primary); color: #fff; transition: 0.15s;
-      white-space: nowrap; text-decoration: none;
-    }
-    .btn:hover { filter: brightness(1.06); }
-    .btn:active { transform: scale(0.97); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 11px; padding: 9px 14px; font-weight: 700; font-size: 0.82rem; cursor: pointer; background: var(--primary); color: #fff; transition: 0.15s; white-space: nowrap; text-decoration: none; }
     .btn-blue { background: var(--accent); }
     .btn-dark { background: #0f172a; color: #fff; }
     body.dark .btn-dark { background: #334155; }
-    .btn-outline {
-      background: var(--surface); color: var(--text);
-      border: 1.5px solid var(--border);
-    }
-    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-outline { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
     .btn-danger { background: var(--danger); }
     .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 10px; }
 
-    .qty-ctrl {
-      display: flex; align-items: center; gap: 6px;
-      background: var(--surface-alt); padding: 4px; border-radius: 11px;
-      border: 1px solid var(--border);
-    }
-    .qty-ctrl button {
-      width: 28px; height: 28px; border-radius: 8px; border: none;
-      background: var(--surface); color: var(--text); font-weight: 800; cursor: pointer;
-      box-shadow: var(--shadow-sm);
-    }
+    .qty-ctrl { display: flex; align-items: center; gap: 6px; background: var(--surface-alt); padding: 4px; border-radius: 11px; border: 1px solid var(--border); }
+    .qty-ctrl button { width: 28px; height: 28px; border-radius: 8px; border: none; background: var(--surface); color: var(--text); font-weight: 800; cursor: pointer; box-shadow: var(--shadow-sm); }
     .qty-ctrl b { min-width: 18px; text-align: center; font-size: 0.88rem; }
 
-    /* EMPTY STATES */
-    .empty {
-      text-align: center; padding: 36px 20px; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 10px;
-    }
-    .empty-icon-wrap {
-      width: 56px; height: 56px; border-radius: 18px;
-      background: var(--surface-alt); color: var(--muted);
-      display: flex; align-items: center; justify-content: center;
-    }
+    .empty { text-align: center; padding: 36px 20px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .empty-icon-wrap { width: 56px; height: 56px; border-radius: 18px; background: var(--surface-alt); color: var(--muted); display: flex; align-items: center; justify-content: center; }
     .empty-title { font-size: 0.98rem; font-weight: 800; color: var(--text); }
     .empty-desc { font-size: 0.84rem; max-width: 280px; line-height: 1.45; }
 
-    /* MAP */
     .map-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-    #map {
-      height: 410px; border-radius: var(--radius);
-      border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 1;
-    }
-    .user-dot {
-      width: 16px; height: 16px; border-radius: 50%;
-      background: #2563eb; border: 3px solid #fff;
-      box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.25);
-    }
+    #map { height: 410px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); z-index: 1; }
+    .user-dot { width: 16px; height: 16px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.25); }
 
-    /* BOTTOM NAV */
-    .tabs {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 500;
-      background: var(--nav-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid var(--border);
-      display: flex; justify-content: center;
-    }
-    .tabs-inner {
-      width: 100%; max-width: 780px;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      gap: 4px; padding: 8px 10px 10px;
-    }
-    .tab-btn {
-      background: none; border: none; padding: 7px 4px;
-      font-size: 0.72rem; font-weight: 700; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      cursor: pointer; border-radius: 14px; transition: 0.15s;
-    }
-    .tab-btn:hover { color: var(--text); }
+    .tabs { position: fixed; bottom: 0; left: 0; right: 0; z-index: 500; background: var(--nav-bg); backdrop-filter: blur(16px); border-top: 1px solid var(--border); display: flex; justify-content: center; }
+    .tabs-inner { width: 100%; max-width: 780px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 8px 10px 10px; }
+    .tab-btn { background: none; border: none; padding: 7px 4px; font-size: 0.72rem; font-weight: 700; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; border-radius: 14px; transition: 0.15s; }
     .tab-btn.active { color: var(--primary); background: var(--primary-soft); }
 
-    /* FAB */
-    .fab {
-      position: fixed; right: 18px; bottom: 82px; z-index: 510;
-      width: 54px; height: 54px; border-radius: 18px; border: none;
-      background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
-      color: #fff;
-      box-shadow: 0 10px 26px rgba(249, 115, 22, 0.42);
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      transition: 0.15s;
-    }
-    .fab:hover { transform: translateY(-2px); }
-    .fab:active { transform: scale(0.95); }
+    .fab { position: fixed; right: 18px; bottom: 82px; z-index: 510; width: 54px; height: 54px; border-radius: 18px; border: none; background: linear-gradient(135deg, #facc15 0%, #f97316 100%); color: #fff; box-shadow: 0 10px 26px rgba(249, 115, 22, 0.42); cursor: pointer; display: flex; align-items: center; justify-content: center; }
 
-    /* CART BAR */
-    .cart-bar {
-      position: fixed; left: 50%; transform: translateX(-50%);
-      width: calc(100% - 102px); max-width: 620px;
-      bottom: 84px; z-index: 505;
-      background: #0f172a; color: #fff;
-      border-radius: 16px; padding: 12px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      box-shadow: var(--shadow-lg); cursor: pointer;
-    }
+    .cart-bar { position: fixed; left: 50%; transform: translateX(-50%); width: calc(100% - 102px); max-width: 620px; bottom: 84px; z-index: 505; background: #0f172a; color: #fff; border-radius: 16px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: var(--shadow-lg); cursor: pointer; }
     body.dark .cart-bar { background: #1e293b; border: 1px solid #334155; }
 
-    /* MODALS */
     .hidden { display: none !important; }
-    .modal-bg {
-      position: fixed; inset: 0; z-index: 900;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(6px);
-      display: flex; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal {
-      background: var(--surface); color: var(--text);
-      width: 100%; max-width: 420px; border-radius: 22px;
-      padding: 22px; border: 1px solid var(--border);
-      box-shadow: var(--shadow-lg);
-    }
+    .modal-bg { position: fixed; inset: 0; z-index: 900; background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal { background: var(--surface); color: var(--text); width: 100%; max-width: 420px; border-radius: 22px; padding: 22px; border: 1px solid var(--border); box-shadow: var(--shadow-lg); }
     .modal h3 { margin-bottom: 14px; font-size: 1.12rem; font-weight: 800; letter-spacing: -0.02em; }
     .field { margin-bottom: 12px; }
-    .field label {
-      display: block; font-size: 0.78rem; font-weight: 700;
-      color: var(--muted); margin-bottom: 5px;
-    }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
     .row-actions { display: flex; gap: 8px; margin-top: 14px; }
     .row-actions .btn { flex: 1; padding: 11px; }
 
-    /* TOAST */
-    .toast {
-      position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 950;
-      background: #0f172a; color: #fff;
-      padding: 10px 18px; border-radius: 999px;
-      font-size: 0.82rem; font-weight: 700;
-      box-shadow: var(--shadow-lg); white-space: nowrap;
-    }
+    .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 950; background: #0f172a; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; box-shadow: var(--shadow-lg); white-space: nowrap; }
     body.dark .toast { background: #e2e8f0; color: #0f172a; }
 
     @media (max-width: 520px) {
@@ -507,18 +170,12 @@
   <div class="header-inner">
     <div class="brand">
       <img src="./logo.png" alt="Logo Mango" class="brand-logo" />
-      <div>
-        Mango
-        <span class="brand-sub">Tu ruta al mejor precio en Mérida</span>
-      </div>
+      <div>Mango<span class="brand-sub">Tu ruta al mejor precio en Mérida</span></div>
     </div>
     <div class="header-actions">
-      <button class="pill pill-rate" id="btnRate" onclick="openRateModal()">
-        <span class="pill-dot"></span>
-        <span id="rateText">BCV: --</span>
-      </button>
+      <button class="pill pill-rate" id="btnRate" onclick="openRateModal()"><span class="pill-dot"></span><span id="rateText">BCV: --</span></button>
       <button class="pill pill-icon" onclick="toggleDark()" title="Cambiar tema" id="btnTheme">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       </button>
       <button class="pill pill-auth" id="btnAuth" onclick="openAuthModal()">Entrar</button>
     </div>
@@ -526,30 +183,15 @@
 </header>
 
 <div class="container">
-  <!-- INICIO: BUSCADOR -->
   <section id="view-search">
     <div class="store-bar">
-      <div class="store-bar-label">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        Supermercado
-      </div>
+      <div class="store-bar-label">Supermercado</div>
       <select id="currentStoreSelect" onchange="state.visibleLimit=12;renderSearch();"></select>
     </div>
-
     <div class="card">
       <div class="search-wrap">
-        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input
-          type="search"
-          id="searchInput"
-          name="product_search_query"
-          autocomplete="off"
-          autocorrect="off"
-          spellcheck="false"
-          class="search-box"
-          placeholder="Buscar harina, arroz, aceite, café..."
-          oninput="state.visibleLimit=12;renderSearch();"
-        />
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="searchInput" autocomplete="off" class="search-box" placeholder="Buscar harina, arroz, aceite, café..." oninput="state.visibleLimit=12;renderSearch();" />
       </div>
       <div class="chips" id="categoryChips"></div>
       <button class="mini-action favorite-filter" id="favoritesFilter" onclick="toggleFavoritesFilter()">♡ Ver mis favoritos</button>
@@ -557,33 +199,16 @@
     </div>
   </section>
 
-  <!-- CARRITO -->
   <section id="view-cart" class="hidden">
     <div class="card">
       <div class="card-header">
-        <div>
-          <div class="card-title">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-            Tu carrito inteligente
-          </div>
-          <div class="card-subtitle">Compara el total de tu lista entre supermercados</div>
-        </div>
+        <div><div class="card-title">Tu carrito inteligente</div><div class="card-subtitle">Compara el total de tu lista entre supermercados</div></div>
         <button class="btn btn-outline btn-sm hidden" id="btnClearCart" onclick="clearCart()">Vaciar</button>
       </div>
       <div id="cartItems"></div>
     </div>
-
-    <!-- COMPARADOR CARA A CARA (A vs B) -->
     <div class="card hidden" id="cartVsCard">
-      <div class="card-header">
-        <div>
-          <div class="card-title">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-            Comparar 2 supermercados
-          </div>
-          <div class="card-subtitle">Elige dos locales para ver dónde te sale mejor tu mercado completo</div>
-        </div>
-      </div>
+      <div class="card-header"><div><div class="card-title">Comparar 2 supermercados</div><div class="card-subtitle">Elige dos locales para ver dónde te sale mejor tu mercado completo</div></div></div>
       <div class="vs-selectors">
         <select id="vsStoreA" onchange="state.vsStoreA=this.value;renderCartVs();"></select>
         <span class="vs-badge">VS</span>
@@ -591,54 +216,27 @@
       </div>
       <div id="cartVsContent"></div>
     </div>
-
     <div class="card hidden" id="cartCompCard">
-      <div class="card-header">
-        <div class="card-title">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-          Ranking general por supermercado
-        </div>
-      </div>
+      <div class="card-header"><div class="card-title">Ranking general por supermercado</div></div>
       <div id="cartComparison" class="product-list"></div>
     </div>
   </section>
 
-  <!-- MAPA -->
   <section id="view-map" class="hidden">
     <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;">
-      <div>
-        <div class="card-title" style="font-size:0.96rem;">Supermercados en Mérida</div>
-        <div class="card-subtitle" id="mapStatus">Toca un pin para ver el local</div>
-      </div>
+      <div><div class="card-title" style="font-size:0.96rem;">Supermercados en Mérida</div><div class="card-subtitle" id="mapStatus">Toca un pin para ver el local</div></div>
       <div class="map-actions">
-        <button class="btn btn-blue btn-sm" onclick="locateUser(true)">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
-          Mi ubicación
-        </button>
+        <button class="btn btn-blue btn-sm" onclick="locateUser(true)">Mi ubicación</button>
         <button class="btn btn-outline btn-sm" id="btnAddStoreMode" onclick="toggleAddStoreMode()">+ Nuevo local</button>
       </div>
     </div>
     <div id="map"></div>
-    <div class="card" style="margin-top:14px;">
-      <div class="card-header">
-        <div class="card-title">Locales registrados</div>
-      </div>
-      <div id="storeListCard" class="product-list"></div>
-    </div>
+    <div class="card" style="margin-top:14px;"><div class="card-header"><div class="card-title">Locales registrados</div></div><div id="storeListCard" class="product-list"></div></div>
   </section>
 
-  <!-- HISTORIAL -->
   <section id="view-history" class="hidden">
     <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-            Últimos precios reportados
-          </div>
-          <div class="card-subtitle">Actualizaciones recientes de la comunidad</div>
-        </div>
-      </div>
+      <div class="card-header"><div><div class="card-title">Últimos precios reportados</div><div class="card-subtitle">Actualizaciones recientes de la comunidad</div></div></div>
       <div id="historyList" class="product-list"></div>
     </div>
   </section>
@@ -650,47 +248,29 @@
 </div>
 
 <button class="fab" onclick="openAddMenu()" title="Agregar">
-  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
 </button>
 
 <nav class="tabs">
   <div class="tabs-inner">
-    <button class="tab-btn active" data-tab="search" onclick="switchTab('search')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      Inicio
-    </button>
-    <button class="tab-btn" data-tab="cart" onclick="switchTab('cart')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-      Carrito
-    </button>
-    <button class="tab-btn" data-tab="map" onclick="switchTab('map')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-      Mapa
-    </button>
-    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-      Historial
-    </button>
+    <button class="tab-btn active" data-tab="search" onclick="switchTab('search')">Inicio</button>
+    <button class="tab-btn" data-tab="cart" onclick="switchTab('cart')">Carrito</button>
+    <button class="tab-btn" data-tab="map" onclick="switchTab('map')">Mapa</button>
+    <button class="tab-btn" data-tab="history" onclick="switchTab('history')">Historial</button>
   </div>
 </nav>
 
-<!-- MODAL ELEGIR QUÉ AGREGAR -->
 <div class="modal-bg hidden" id="modalAddMenu">
   <div class="modal">
     <h3>¿Qué deseas agregar?</h3>
     <div style="display:flex;flex-direction:column;gap:10px;">
-      <button class="btn" style="padding:12px;" onclick="closeModals();openPriceModal()">
-        Reportar precio / producto
-      </button>
-      <button class="btn btn-blue" style="padding:12px;" onclick="closeModals();openNewStoreModal()">
-        Añadir local y ubicación exacta
-      </button>
+      <button class="btn" style="padding:12px;" onclick="closeModals();openPriceModal()">Reportar precio / producto</button>
+      <button class="btn btn-blue" style="padding:12px;" onclick="closeModals();openNewStoreModal()">Añadir local y ubicación exacta</button>
       <button class="btn btn-outline" onclick="closeModals()">Cancelar</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL AUTH -->
 <div class="modal-bg hidden" id="modalAuth">
   <div class="modal">
     <h3 id="authTitle">Iniciar sesión</h3>
@@ -699,72 +279,41 @@
     <div id="authForm">
       <div class="field"><label>Correo electrónico</label><input type="email" id="authEmail" autocomplete="username" placeholder="tu@correo.com" /></div>
       <div class="field"><label>Contraseña (mín. 6 caracteres)</label><input type="password" id="authPass" autocomplete="current-password" placeholder="••••••" /></div>
-      <div class="row-actions">
-        <button class="btn" onclick="doLogin()">Entrar</button>
-        <button class="btn btn-outline" onclick="doSignup()">Crear cuenta</button>
-      </div>
+      <div class="row-actions"><button class="btn" onclick="doLogin()">Entrar</button><button class="btn btn-outline" onclick="doSignup()">Crear cuenta</button></div>
     </div>
-    <div class="row-actions">
-      <button class="btn btn-danger hidden" id="btnLogout" onclick="doLogout()">Cerrar sesión</button>
-      <button class="btn btn-outline" onclick="closeModals()">Cerrar</button>
-    </div>
+    <div class="row-actions"><button class="btn btn-danger hidden" id="btnLogout" onclick="doLogout()">Cerrar sesión</button><button class="btn btn-outline" onclick="closeModals()">Cerrar</button></div>
   </div>
 </div>
 
-<!-- MODAL SUBIR PRECIO -->
 <div class="modal-bg hidden" id="modalPrice">
   <div class="modal">
     <h3>Reportar precio</h3>
-    <p style="font-size:0.78rem;color:var(--muted);margin:-6px 0 12px;">Tu reporte quedará pendiente de verificación por el administrador.</p>
     <div class="field"><label>Supermercado / Local</label><select id="priceStore"></select></div>
     <div class="field"><label>Producto</label><input type="text" id="priceProduct" autocomplete="off" placeholder="Ej: Harina PAN 1kg" /></div>
-    <div class="field"><label>Categoría</label>
-      <select id="priceCategory">
-        <option>Alimentos</option><option>Bebidas</option><option>Lácteos</option>
-        <option>Limpieza</option><option>Higiene</option><option>Otros</option>
-      </select>
-    </div>
+    <div class="field"><label>Categoría</label><select id="priceCategory"><option>Alimentos</option><option>Bebidas</option><option>Lácteos</option><option>Limpieza</option><option>Higiene</option><option>Otros</option></select></div>
     <div class="field"><label>Precio en USD ($)</label><input type="number" step="0.01" id="priceUsd" placeholder="1.25" /></div>
-    <div class="row-actions">
-      <button class="btn" onclick="submitPrice()">Enviar reporte</button>
-      <button class="btn btn-outline" onclick="closeModals()">Cancelar</button>
-    </div>
+    <div class="row-actions"><button class="btn" onclick="submitPrice()">Enviar reporte</button><button class="btn btn-outline" onclick="closeModals()">Cancelar</button></div>
   </div>
 </div>
 
-<!-- MODAL NUEVO LOCAL -->
 <div class="modal-bg hidden" id="modalStore">
   <div class="modal">
     <h3>Añadir local y ubicación exacta</h3>
-    <p style="font-size:0.78rem;color:var(--muted);margin:-6px 0 12px;">Lo verás solo tú hasta que el administrador lo apruebe para todos.</p>
     <div class="field"><label>Nombre</label><input type="text" id="storeName" placeholder="Ej: Supermercado El Llano" /></div>
     <div class="field"><label>Dirección / Referencia</label><input type="text" id="storeAddr" placeholder="Ej: Av. Tulio Febres" /></div>
-    <div class="field">
-      <label>Ubicación exacta</label>
-      <button type="button" class="btn btn-blue btn-sm" style="width:100%;" onclick="useExactGpsForStore()">
-        Usar mi ubicación exacta (GPS)
-      </button>
-      <div id="storeCoordsPreview" style="font-size:0.74rem;color:var(--muted);margin-top:6px;">Sin ubicación seleccionada</div>
-    </div>
+    <div class="field"><label>Ubicación exacta</label><button type="button" class="btn btn-blue btn-sm" style="width:100%;" onclick="useExactGpsForStore()">Usar mi ubicación exacta (GPS)</button><div id="storeCoordsPreview" style="font-size:0.74rem;color:var(--muted);margin-top:6px;">Sin ubicación seleccionada</div></div>
     <input type="hidden" id="storeLat" /><input type="hidden" id="storeLng" />
-    <div class="row-actions">
-      <button class="btn" onclick="submitStore()">Enviar local</button>
-      <button class="btn btn-outline" onclick="closeModals()">Cancelar</button>
-    </div>
+    <div class="row-actions"><button class="btn" onclick="submitStore()">Enviar local</button><button class="btn btn-outline" onclick="closeModals()">Cancelar</button></div>
   </div>
 </div>
 
-<!-- MODAL TASA BCV -->
 <div class="modal-bg hidden" id="modalRate">
   <div class="modal">
     <h3>Tasa BCV (Bs. por $1)</h3>
     <div id="rateSourceInfo" style="font-size:0.8rem;color:var(--muted);margin-bottom:12px;">Sincronización automática en línea</div>
     <div class="field"><label>Valor actual</label><input type="number" step="0.01" id="rateInput" /></div>
     <button class="btn btn-blue" style="width:100%;" onclick="fetchLiveBCV(true)">Actualizar tasa BCV en línea</button>
-    <div class="row-actions">
-      <button class="btn" onclick="submitRate()">Guardar manual</button>
-      <button class="btn btn-outline" onclick="closeModals()">Cerrar</button>
-    </div>
+    <div class="row-actions"><button class="btn" onclick="submitRate()">Guardar manual</button><button class="btn btn-outline" onclick="closeModals()">Cerrar</button></div>
   </div>
 </div>
 
@@ -777,124 +326,62 @@
   const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
   let state = {
-    user: null,
-    bcvRate: 948.97,
-    rateSource: 'Supabase',
-    stores: [],
-    prices: [],
-    cart: JSON.parse(localStorage.getItem('pr_cart') || '{}'),
-    category: 'Todas',
-    showAllProducts: false,
-    visibleLimit: 12,
-    expandedProducts: {},
-    vsStoreA: '',
-    vsStoreB: '',
-    addingStore: false,
-    userCoords: null,
-    isAdmin: false,
-    favorites: [],
-    favoritesOnly: false,
-    alerts: []
+    user: null, bcvRate: 948.97, rateSource: 'Supabase', stores: [], prices: [],
+    cart: JSON.parse(localStorage.getItem('pr_cart') || '{}'), category: 'Todas',
+    showAllProducts: false, visibleLimit: 12, expandedProducts: {}, vsStoreA: '', vsStoreB: '',
+    addingStore: false, userCoords: null, isAdmin: false, favorites: [], favoritesOnly: false, alerts: []
   };
   let map = null, markersLayer = null, userMarker = null, userCircle = null;
 
-  function toggleDark() {
-    const isDark = document.body.classList.toggle('dark');
-    localStorage.setItem('pr_theme', isDark ? 'dark' : 'light');
-  }
-
-  function toast(msg) {
-    const el = document.getElementById('toast');
-    el.textContent = msg; el.classList.remove('hidden');
-    clearTimeout(window._t);
-    window._t = setTimeout(() => el.classList.add('hidden'), 2800);
-  }
+  function toggleDark() { const isDark = document.body.classList.toggle('dark'); localStorage.setItem('pr_theme', isDark ? 'dark' : 'light'); }
+  function toast(msg) { const el = document.getElementById('toast'); el.textContent = msg; el.classList.remove('hidden'); clearTimeout(window._t); window._t = setTimeout(() => el.classList.add('hidden'), 2800); }
   function fmtUsd(v) { return '$' + Number(v || 0).toFixed(2); }
   function fmtBs(v) { return 'Bs. ' + (Number(v || 0) * state.bcvRate).toFixed(2); }
   function saveCart() { localStorage.setItem('pr_cart', JSON.stringify(state.cart)); }
   function closeModals() { document.querySelectorAll('.modal-bg').forEach(m => m.classList.add('hidden')); }
+  function escapeAttr(str = '') { return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function escapeJs(str = '') { return String(str).replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 
-  function escapeAttr(str = '') {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
-
-  function openAddMenu() {
-    if (!state.user) { toast('Inicia sesión para agregar datos'); openAuthModal(); return; }
-    document.getElementById('modalAddMenu').classList.remove('hidden');
-  }
-
-  function openNewStoreModal() {
-    document.getElementById('storeLat').value = '';
-    document.getElementById('storeLng').value = '';
-    document.getElementById('storeCoordsPreview').textContent = 'Sin ubicación seleccionada';
-    document.getElementById('modalStore').classList.remove('hidden');
-  }
+  function openAddMenu() { if (!state.user) { toast('Inicia sesión para agregar datos'); openAuthModal(); return; } document.getElementById('modalAddMenu').classList.remove('hidden'); }
+  function openNewStoreModal() { document.getElementById('storeLat').value = ''; document.getElementById('storeLng').value = ''; document.getElementById('storeCoordsPreview').textContent = 'Sin ubicación seleccionada'; document.getElementById('modalStore').classList.remove('hidden'); }
 
   function useExactGpsForStore() {
     if (!navigator.geolocation) return toast('Tu navegador no soporta GPS');
-    const preview = document.getElementById('storeCoordsPreview');
-    preview.textContent = 'Obteniendo ubicación exacta...';
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude: lat, longitude: lng } = pos.coords;
-        document.getElementById('storeLat').value = lat;
-        document.getElementById('storeLng').value = lng;
-        preview.textContent = `Ubicación lista: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
-        toast('Ubicación exacta capturada');
-      },
-      () => {
-        preview.textContent = 'No se pudo obtener el GPS';
-        toast('Activa el permiso de ubicación en tu navegador');
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+    const preview = document.getElementById('storeCoordsPreview'); preview.textContent = 'Obteniendo ubicación exacta...';
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const { latitude: lat, longitude: lng } = pos.coords;
+      document.getElementById('storeLat').value = lat; document.getElementById('storeLng').value = lng;
+      preview.textContent = `Ubicación lista: ${lat.toFixed(6)}, ${lng.toFixed(6)}`; toast('Ubicación exacta capturada');
+    }, () => { preview.textContent = 'No se pudo obtener el GPS'; toast('Activa el permiso de ubicación en tu navegador'); }, { enableHighAccuracy: true, timeout: 10000 });
   }
 
   function calcDistanceKm(lat1, lon1, lat2, lon2) {
-    const R = 6371;
-    const dLat = (lat2 - lat1) * Math.PI / 180;
-    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
     const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
     return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
   }
-
-  function fmtDist(km) {
-    if (km == null || isNaN(km)) return '';
-    return km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`;
-  }
-
+  function fmtDist(km) { return (km == null || isNaN(km)) ? '' : (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`); }
   function getStoreDist(storeId) {
     if (!state.userCoords) return null;
     const s = state.stores.find(x => x.id === storeId);
-    if (!s || s.lat == null || s.lng == null) return null;
-    return calcDistanceKm(state.userCoords.lat, state.userCoords.lng, s.lat, s.lng);
+    return (!s || s.lat == null || s.lng == null) ? null : calcDistanceKm(state.userCoords.lat, state.userCoords.lng, s.lat, s.lng);
   }
 
   async function fetchLiveBCV(showFeedback = false) {
     try {
       const res = await fetch('https://ve.dolarapi.com/v1/dolares/oficial', { cache: 'no-store' });
-      if (!res.ok) throw new Error('API no disponible');
       const data = await res.json();
       const val = parseFloat(data.promedio);
       if (!isNaN(val) && val > 0) {
         state.bcvRate = val;
         state.rateSource = 'BCV en línea' + (data.fechaActualizacion ? ' (' + new Date(data.fechaActualizacion).toLocaleDateString('es-VE') + ')' : '');
         document.getElementById('rateText').textContent = 'BCV: ' + state.bcvRate.toFixed(2);
-        const inp = document.getElementById('rateInput');
-        if (inp) inp.value = state.bcvRate.toFixed(2);
-        const info = document.getElementById('rateSourceInfo');
-        if (info) info.textContent = 'Fuente: ' + state.rateSource;
-        renderAll();
-        if (showFeedback) toast('Tasa BCV actualizada: Bs. ' + state.bcvRate.toFixed(2));
+        const inp = document.getElementById('rateInput'); if (inp) inp.value = state.bcvRate.toFixed(2);
+        const info = document.getElementById('rateSourceInfo'); if (info) info.textContent = 'Fuente: ' + state.rateSource;
+        renderAll(); if (showFeedback) toast('Tasa BCV actualizada: Bs. ' + state.bcvRate.toFixed(2));
         return true;
       }
-    } catch (_err) {
-      if (showFeedback) toast('No se pudo conectar con la API del BCV');
-    }
+    } catch { if (showFeedback) toast('No se pudo conectar con la API del BCV'); }
     return false;
   }
 
@@ -902,30 +389,17 @@
     if (localStorage.getItem('pr_theme') === 'dark') document.body.classList.add('dark');
     document.getElementById('searchInput').value = '';
     const { data: { session } } = await sb.auth.getSession();
-    state.user = session?.user || null;
-    await updateAuthUI();
-    sb.auth.onAuthStateChange(async (_e, s) => {
-      state.user = s?.user || null;
-      await updateAuthUI();
-      await loadAllData();
-      renderAll();
-    });
-
-    await loadAllData();
-    fetchLiveBCV(false);
-    subscribeRealtime();
-    renderChips();
-    renderAll();
+    state.user = session?.user || null; await updateAuthUI();
+    sb.auth.onAuthStateChange(async (_e, s) => { state.user = s?.user || null; await updateAuthUI(); await loadAllData(); renderAll(); });
+    await loadAllData(); fetchLiveBCV(false); subscribeRealtime(); renderChips(); renderAll();
   }
 
   async function updateAuthUI() {
-    const btn = document.getElementById('btnAuth');
-    btn.textContent = state.user ? state.user.email.split('@')[0] : 'Entrar';
+    document.getElementById('btnAuth').textContent = state.user ? state.user.email.split('@')[0] : 'Entrar';
     state.isAdmin = false;
     if (state.user) {
       const { data, error } = await sb.rpc('is_mango_admin');
-      state.isAdmin = !error && data === true;
-      await loadUserTools();
+      state.isAdmin = !error && data === true; await loadUserTools();
     } else { state.favorites = []; state.alerts = []; }
     const adminLink = document.getElementById('btnGoAdmin');
     if (adminLink) adminLink.classList.toggle('hidden', !state.isAdmin);
@@ -937,12 +411,10 @@
       sb.from('mango_favorites').select('product_name').eq('user_id', state.user.id),
       sb.from('mango_price_alerts').select('product_name,target_price_usd,active').eq('user_id', state.user.id).eq('active', true)
     ]);
-    state.favorites = favRes.data || [];
-    state.alerts = alertRes.data || [];
+    state.favorites = favRes.data || []; state.alerts = alertRes.data || [];
   }
 
   function isFavorite(name) { return state.favorites.some(f => f.product_name.toLowerCase() === name.toLowerCase()); }
-
   function toggleFavoritesFilter() {
     state.favoritesOnly = !state.favoritesOnly;
     const btn = document.getElementById('favoritesFilter');
@@ -956,8 +428,7 @@
     if (isFavorite(name)) {
       const { error } = await sb.from('mango_favorites').delete().eq('user_id', state.user.id).eq('product_name', name);
       if (error) return toast('No se pudo quitar: ' + error.message);
-      state.favorites = state.favorites.filter(f => f.product_name.toLowerCase() !== name.toLowerCase());
-      toast('Eliminado de favoritos');
+      state.favorites = state.favorites.filter(f => f.product_name.toLowerCase() !== name.toLowerCase()); toast('Eliminado de favoritos');
     } else {
       const { error } = await sb.from('mango_favorites').insert({ user_id: state.user.id, product_name: name });
       if (error) return toast('No se pudo guardar: ' + error.message);
@@ -978,8 +449,7 @@
   }
 
   function shareProduct(name, price) {
-    const msg = `Mira ${name} en Mango: ${fmtUsd(price)}. Compara precios en ${location.href}`;
-    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    window.open('https://wa.me/?text=' + encodeURIComponent(`Mira ${name} en Mango: ${fmtUsd(price)}. Compara precios en ${location.href}`), '_blank', 'noopener');
   }
 
   function checkPriceAlerts() {
@@ -989,9 +459,7 @@
       const item = latest.find(x => x.name.toLowerCase() === a.product_name.toLowerCase());
       if (!item) return;
       const prices = Object.values(item.byStore);
-      if (prices.length && Math.min(...prices) <= Number(a.target_price_usd)) {
-        toast(`¡Alerta! ${a.product_name} llegó a ${fmtUsd(Math.min(...prices))}`);
-      }
+      if (prices.length && Math.min(...prices) <= Number(a.target_price_usd)) toast(`¡Alerta! ${a.product_name} llegó a ${fmtUsd(Math.min(...prices))}`);
     });
   }
 
@@ -1003,18 +471,12 @@
     ]);
     if (stRes.data) {
       const myId = state.user?.id || null;
-      state.stores = stRes.data.filter(s => {
-        const st = s.status || 'aprobado';
-        return st === 'aprobado' || (st === 'pendiente' && myId && s.created_by === myId);
-      });
+      state.stores = stRes.data.filter(s => (s.status || 'aprobado') === 'aprobado' || ((s.status || 'aprobado') === 'pendiente' && myId && s.created_by === myId));
     }
     if (prRes.data) state.prices = prRes.data;
-    if (setRes.data && !isNaN(parseFloat(setRes.data.value)) && state.rateSource === 'Supabase') {
-      state.bcvRate = parseFloat(setRes.data.value);
-    }
+    if (setRes.data && !isNaN(parseFloat(setRes.data.value)) && state.rateSource === 'Supabase') state.bcvRate = parseFloat(setRes.data.value);
     document.getElementById('rateText').textContent = 'BCV: ' + state.bcvRate.toFixed(2);
-    populateStoreSelects();
-    checkPriceAlerts();
+    populateStoreSelects(); checkPriceAlerts();
   }
 
   function subscribeRealtime() {
@@ -1026,36 +488,24 @@
   }
 
   function populateStoreSelects() {
-    const opts = state.stores.map(s => {
-      const tag = s.status === 'pendiente' ? ' (En revisión)' : '';
-      return `<option value="${s.id}">${s.name}${tag}</option>`;
-    }).join('');
+    const opts = state.stores.map(s => `<option value="${escapeAttr(s.id)}">${escapeAttr(s.name)}${s.status === 'pendiente' ? ' (En revisión)' : ''}</option>`).join('');
     document.getElementById('currentStoreSelect').innerHTML = `<option value="all">Todos los supermercados</option>` + opts;
     document.getElementById('priceStore').innerHTML = opts || `<option value="">Primero añade un local</option>`;
-
     if (state.stores.length >= 2) {
       if (!state.vsStoreA || !state.stores.some(s => s.id === state.vsStoreA)) state.vsStoreA = state.stores[0].id;
       if (!state.vsStoreB || !state.stores.some(s => s.id === state.vsStoreB)) state.vsStoreB = state.stores[1].id;
-    } else if (state.stores.length === 1) {
-      state.vsStoreA = state.stores[0].id;
-      state.vsStoreB = state.stores[0].id;
-    }
-    const selA = document.getElementById('vsStoreA');
-    const selB = document.getElementById('vsStoreB');
+    } else if (state.stores.length === 1) { state.vsStoreA = state.stores[0].id; state.vsStoreB = state.stores[0].id; }
+    const selA = document.getElementById('vsStoreA'), selB = document.getElementById('vsStoreB');
     if (selA) { selA.innerHTML = opts; selA.value = state.vsStoreA; }
     if (selB) { selB.innerHTML = opts; selB.value = state.vsStoreB; }
   }
 
-  function getStoreName(id) {
-    return (state.stores.find(s => s.id === id) || {}).name || 'Local';
-  }
+  function getStoreName(id) { return (state.stores.find(s => s.id === id) || {}).name || 'Local'; }
 
   function getLatestByProduct() {
-    const visibleStoreIds = new Set(state.stores.map(s => s.id));
-    const mapP = {};
+    const visibleStoreIds = new Set(state.stores.map(s => s.id)), mapP = {};
     for (const p of state.prices) {
-      if ((p.status || 'aprobado') !== 'aprobado') continue;
-      if (!visibleStoreIds.has(p.store_id)) continue;
+      if ((p.status || 'aprobado') !== 'aprobado' || !visibleStoreIds.has(p.store_id)) continue;
       const key = p.product_name.trim().toLowerCase();
       if (!mapP[key]) mapP[key] = { name: p.product_name.trim(), category: p.category || 'Otros', image_url: p.product_image_url || '', byStore: {} };
       if (mapP[key].byStore[p.store_id] == null) mapP[key].byStore[p.store_id] = Number(p.price_usd);
@@ -1064,36 +514,14 @@
     return Object.values(mapP);
   }
 
-  function toggleProductDrawer(key) {
-    state.expandedProducts[key] = !state.expandedProducts[key];
-    renderSearch();
-  }
-
+  function toggleProductDrawer(key) { state.expandedProducts[key] = !state.expandedProducts[key]; renderSearch(); }
   function renderChips() {
     const cats = ['Todas', 'Alimentos', 'Bebidas', 'Lácteos', 'Limpieza', 'Higiene', 'Otros'];
-    document.getElementById('categoryChips').innerHTML = cats.map(c =>
-      `<button class="chip ${state.category === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`
-    ).join('');
+    document.getElementById('categoryChips').innerHTML = cats.map(c => `<button class="chip ${state.category === c ? 'active' : ''}" onclick="selectCategory('${c}')">${c}</button>`).join('');
   }
-
-  function selectCategory(cat) {
-    state.category = cat;
-    state.visibleLimit = 12;
-    state.showAllProducts = (cat !== 'Todas');
-    renderChips();
-    renderSearch();
-  }
-
-  function toggleShowAllProducts() {
-    state.showAllProducts = true;
-    state.visibleLimit = 12;
-    renderSearch();
-  }
-
-  function loadMoreProducts() {
-    state.visibleLimit += 12;
-    renderSearch();
-  }
+  function selectCategory(cat) { state.category = cat; state.visibleLimit = 12; state.showAllProducts = (cat !== 'Todas'); renderChips(); renderSearch(); }
+  function toggleShowAllProducts() { state.showAllProducts = true; state.visibleLimit = 12; renderSearch(); }
+  function loadMoreProducts() { state.visibleLimit += 12; renderSearch(); }
 
   function renderSearch() {
     const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
@@ -1103,130 +531,69 @@
     const el = document.getElementById('searchResults');
 
     if (!q && state.category === 'Todas' && !state.showAllProducts && !state.favoritesOnly) {
-      el.innerHTML = `<div class="empty" style="padding:28px 18px;">
-        <div class="empty-icon-wrap">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </div>
-        <div class="empty-title">Busca un producto para comparar</div>
-        <div class="empty-desc">Escribe arriba lo que necesitas o explora los <b>${allItems.length}</b> productos registrados.</div>
-        <button class="btn" style="margin-top:8px;" onclick="toggleShowAllProducts()">Ver todos los productos</button>
-      </div>`;
+      el.innerHTML = `<div class="empty" style="padding:28px 18px;"><div class="empty-title">Busca un producto para comparar</div><div class="empty-desc">Escribe arriba lo que necesitas o explora los <b>${allItems.length}</b> productos registrados.</div><button class="btn" style="margin-top:8px;" onclick="toggleShowAllProducts()">Ver todos los productos</button></div>`;
       return;
     }
-
     let items = allItems;
     if (state.category !== 'Todas') items = items.filter(i => i.category === state.category);
     if (q) items = items.filter(i => i.name.toLowerCase().includes(q));
+    if (!items.length) { el.innerHTML = `<div class="empty"><div class="empty-title">Sin resultados</div></div>`; return; }
 
-    if (state.favoritesOnly) items = items.filter(i => isFavorite(i.name));
-    if (!items.length) {
-      el.innerHTML = `<div class="empty">
-        <div class="empty-icon-wrap">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        </div>
-        <div class="empty-title">Sin resultados</div>
-        <div class="empty-desc">No encontramos productos con ese filtro. Pulsa el botón <b>+</b> para reportar un precio.</div>
-      </div>`;
-      return;
-    }
-
-    const shown = items.slice(0, state.visibleLimit);
-    const remaining = items.length - shown.length;
-
+    const shown = items.slice(0, state.visibleLimit), remaining = items.length - shown.length;
     let html = shown.map(item => {
       const entries = Object.entries(item.byStore).sort((a, b) => a[1] - b[1]);
-      const bestStore = entries[0]?.[0];
-      const bestPrice = entries[0]?.[1] ?? 0;
-
+      const bestStore = entries[0]?.[0], bestPrice = entries[0]?.[1] ?? 0;
       const displayPrice = (selStore !== 'all' && item.byStore[selStore] != null) ? item.byStore[selStore] : bestPrice;
-      const displayLabel = (selStore !== 'all' && item.byStore[selStore] != null)
-        ? getStoreName(selStore)
-        : `Mejor: ${getStoreName(bestStore)}`;
-      const key = item.name.toLowerCase();
-      const safeKey = key.replace(/'/g, "\\'");
-      const qty = state.cart[key] || 0;
-      const isExpanded = !!state.expandedProducts[key];
+      const displayLabel = (selStore !== 'all' && item.byStore[selStore] != null) ? getStoreName(selStore) : `Mejor: ${getStoreName(bestStore)}`;
+      const key = item.name.toLowerCase(), qty = state.cart[key] || 0, isExpanded = !!state.expandedProducts[key];
       const hasPhoto = Boolean(item.image_url && item.image_url.trim());
       const imgSrc = hasPhoto ? escapeAttr(item.image_url.trim()) : FALLBACK_IMG;
 
       const drawerHtml = (entries.length > 0 && isExpanded)
-        ? `<div class="p-stores-drawer">
-            ${entries.map(([sid, val], idx) => {
-              const dist = getStoreDist(sid);
-              return `
-                <div class="p-store-item ${idx === 0 ? 'cheapest' : ''}">
-                  <div class="p-store-name">
-                    ${getStoreName(sid)}
-                    ${idx === 0 ? `<span class="p-badge" style="background:var(--primary);color:#fff;">Más barato</span>` : ''}
-                    ${dist != null ? `<span class="p-dist">${fmtDist(dist)}</span>` : ''}
-                  </div>
-                  <div class="p-store-price">${fmtUsd(val)}<small>${fmtBs(val)}</small></div>
-                </div>`;
-            }).join('')}
-          </div>`
+        ? `<div class="p-stores-drawer">${entries.map(([sid, val], idx) => {
+            const dist = getStoreDist(sid);
+            return `<div class="p-store-item ${idx === 0 ? 'cheapest' : ''}"><div class="p-store-name">${escapeAttr(getStoreName(sid))}${idx === 0 ? `<span class="p-badge" style="background:var(--primary);color:#fff;">Más barato</span>` : ''}${dist != null ? `<span class="p-dist">${fmtDist(dist)}</span>` : ''}</div><div class="p-store-price">${fmtUsd(val)}<small>${fmtBs(val)}</small></div></div>`;
+          }).join('')}</div>`
         : '';
 
       return `
         <div class="product-card">
           <div class="product-row">
             <img class="product-photo ${hasPhoto ? '' : 'is-fallback'}" src="${imgSrc}" alt="${escapeAttr(item.name)}" loading="lazy" onerror="this.onerror=null;this.classList.add('is-fallback');this.src='${FALLBACK_IMG}';">
-            <div class="p-info" style="cursor:pointer;" onclick="toggleProductDrawer('${safeKey}')">
-              <div class="p-name">${item.name}</div>
+            <div class="p-info" style="cursor:pointer;" onclick="toggleProductDrawer('${escapeJs(key)}')">
+              <div class="p-name">${escapeAttr(item.name)}</div>
               <div class="p-meta">
-                <span class="p-badge">${item.category}</span>
-                <span>${displayLabel}</span>
-                <button type="button" class="p-toggle" onclick="event.stopPropagation();toggleProductDrawer('${safeKey}')">
-                  ${entries.length > 1 ? `${entries.length} precios ${isExpanded ? '▲' : '▼'}` : `Ver local ${isExpanded ? '▲' : '▼'}`}
-                </button>
+                <span class="p-badge">${escapeAttr(item.category)}</span>
+                <span>${escapeAttr(displayLabel)}</span>
+                <button type="button" class="p-toggle" onclick="event.stopPropagation();toggleProductDrawer('${escapeJs(key)}')">${entries.length > 1 ? `${entries.length} precios ${isExpanded ? '▲' : '▼'}` : `Ver local ${isExpanded ? '▲' : '▼'}`}</button>
               </div>
               <div class="product-actions">
-                <button class="mini-action ${isFavorite(item.name) ? 'active' : ''}" onclick="event.stopPropagation();toggleFavorite('${item.name.replace(/'/g, "\\'")}')">${isFavorite(item.name) ? '♥ Guardado' : '♡ Favorito'}</button>
-                <button class="mini-action" onclick="event.stopPropagation();setPriceAlert('${item.name.replace(/'/g, "\\'")}',${bestPrice})">🔔 Alerta</button>
-                <button class="mini-action" onclick="event.stopPropagation();shareProduct('${item.name.replace(/'/g, "\\'")}',${bestPrice})">WhatsApp</button>
+                <button class="mini-action ${isFavorite(item.name) ? 'active' : ''}" onclick="event.stopPropagation();toggleFavorite('${escapeJs(item.name)}')">${isFavorite(item.name) ? '♥ Guardado' : '♡ Favorito'}</button>
+                <button class="mini-action" onclick="event.stopPropagation();setPriceAlert('${escapeJs(item.name)}',${bestPrice})">🔔 Alerta</button>
+                <button class="mini-action" onclick="event.stopPropagation();shareProduct('${escapeJs(item.name)}',${bestPrice})">WhatsApp</button>
               </div>
             </div>
             <div class="p-right">
               <div class="p-price">${fmtUsd(displayPrice)}<div class="p-bs">${fmtBs(displayPrice)}</div></div>
-              ${qty > 0
-                ? `<div class="qty-ctrl"><button onclick="chgCart('${safeKey}',-1)">−</button><b>${qty}</b><button onclick="chgCart('${safeKey}',1)">+</button></div>`
-                : `<button class="btn btn-sm" onclick="chgCart('${safeKey}',1)">+ Agregar</button>`}
+              ${qty > 0 ? `<div class="qty-ctrl"><button onclick="chgCart('${escapeJs(key)}',-1)">−</button><b>${qty}</b><button onclick="chgCart('${escapeJs(key)}',1)">+</button></div>` : `<button class="btn btn-sm" onclick="chgCart('${escapeJs(key)}',1)">+ Agregar</button>`}
             </div>
           </div>
           ${drawerHtml}
         </div>`;
     }).join('');
 
-    if (remaining > 0) {
-      html += `<button class="btn btn-outline" style="width:100%;margin-top:6px;padding:11px;" onclick="loadMoreProducts()">Ver más (${remaining} restantes)</button>`;
-    } else if (!q && state.category === 'Todas' && state.showAllProducts) {
-      html += `<button class="btn btn-outline" style="width:100%;margin-top:6px;padding:10px;" onclick="state.showAllProducts=false;state.visibleLimit=12;renderSearch();">Ocultar lista</button>`;
-    }
-
+    if (remaining > 0) html += `<button class="btn btn-outline" style="width:100%;margin-top:6px;padding:11px;" onclick="loadMoreProducts()">Ver más (${remaining} restantes)</button>`;
     el.innerHTML = html;
   }
 
-  function chgCart(key, delta) {
-    const next = (state.cart[key] || 0) + delta;
-    if (next <= 0) delete state.cart[key]; else state.cart[key] = next;
-    saveCart(); renderSearch(); renderCart(); updateCartBar();
-  }
-
-  function clearCart() {
-    state.cart = {};
-    saveCart(); renderSearch(); renderCart(); updateCartBar();
-  }
+  function chgCart(key, delta) { const next = (state.cart[key] || 0) + delta; if (next <= 0) delete state.cart[key]; else state.cart[key] = next; saveCart(); renderSearch(); renderCart(); updateCartBar(); }
+  function clearCart() { state.cart = {}; saveCart(); renderSearch(); renderCart(); updateCartBar(); }
 
   function updateCartBar() {
-    const keys = Object.keys(state.cart);
-    const bar = document.getElementById('cartBar');
+    const keys = Object.keys(state.cart), bar = document.getElementById('cartBar');
     if (!keys.length) { bar.classList.add('hidden'); return; }
-    const products = getLatestByProduct();
-    let count = 0, mixTotal = 0;
-    keys.forEach(k => {
-      const q = state.cart[k]; count += q;
-      const p = products.find(x => x.name.toLowerCase() === k);
-      if (p) mixTotal += Math.min(...Object.values(p.byStore)) * q;
-    });
+    const products = getLatestByProduct(); let count = 0, mixTotal = 0;
+    keys.forEach(k => { const q = state.cart[k]; count += q; const p = products.find(x => x.name.toLowerCase() === k); if (p) mixTotal += Math.min(...Object.values(p.byStore)) * q; });
     document.getElementById('cartBarCount').textContent = count;
     document.getElementById('cartBarTotal').textContent = fmtUsd(mixTotal);
     document.getElementById('cartBarBs').textContent = fmtBs(mixTotal) + ' →';
@@ -1234,170 +601,44 @@
   }
 
   function renderCartVs() {
-    const keys = Object.keys(state.cart);
-    const card = document.getElementById('cartVsCard');
-    const out = document.getElementById('cartVsContent');
-    if (!keys.length || state.stores.length < 2) {
-      card.classList.add('hidden');
-      return;
-    }
+    const keys = Object.keys(state.cart), card = document.getElementById('cartVsCard'), out = document.getElementById('cartVsContent');
+    if (!keys.length || state.stores.length < 2) { card.classList.add('hidden'); return; }
     card.classList.remove('hidden');
-
-    const idA = state.vsStoreA;
-    const idB = state.vsStoreB;
-    const nameA = getStoreName(idA);
-    const nameB = getStoreName(idB);
-    const products = getLatestByProduct();
-
+    const idA = state.vsStoreA, idB = state.vsStoreB, nameA = getStoreName(idA), nameB = getStoreName(idB), products = getLatestByProduct();
     let totalA = 0, foundA = 0, totalB = 0, foundB = 0;
     const rows = keys.map(k => {
-      const p = products.find(x => x.name.toLowerCase() === k);
-      const qty = state.cart[k];
-      const name = p ? p.name : k;
+      const p = products.find(x => x.name.toLowerCase() === k), qty = state.cart[k], name = p ? p.name : k;
       const priceA = (p && p.byStore[idA] != null) ? p.byStore[idA] * qty : null;
       const priceB = (p && p.byStore[idB] != null) ? p.byStore[idB] * qty : null;
-      if (priceA != null) { totalA += priceA; foundA++; }
-      if (priceB != null) { totalB += priceB; foundB++; }
+      if (priceA != null) { totalA += priceA; foundA++; } if (priceB != null) { totalB += priceB; foundB++; }
       return { name, qty, priceA, priceB };
     });
-
     const aWins = (foundA > 0 && foundB > 0 && totalA < totalB) || (foundA > foundB && totalA === 0);
     const bWins = (foundA > 0 && foundB > 0 && totalB < totalA) || (foundB > foundA && totalB === 0);
-
-    let diffBanner = '';
-    if (idA === idB) {
-      diffBanner = `<div class="vs-diff-banner" style="background:var(--surface-alt);color:var(--muted);border-color:var(--border);">Selecciona dos supermercados distintos para comparar.</div>`;
-    } else if (foundA > 0 && foundB > 0) {
-      const diff = Math.abs(totalA - totalB);
-      if (diff < 0.01) {
-        diffBanner = `<div class="vs-diff-banner">Empate exacto entre ambos locales.</div>`;
-      } else {
-        const winnerName = totalA < totalB ? nameA : nameB;
-        diffBanner = `<div class="vs-diff-banner">Ahorras <b>${fmtUsd(diff)}</b> (${fmtBs(diff)}) comprando en <b>${winnerName}</b></div>`;
-      }
-    }
-
-    out.innerHTML = `
-      <div class="vs-summary">
-        <div class="vs-box ${aWins && idA !== idB ? 'winner' : ''}">
-          <div class="vs-box-name">${nameA}</div>
-          <div class="vs-box-total">${fmtUsd(totalA)}</div>
-          <div class="vs-box-bs">${fmtBs(totalA)}</div>
-          <div class="vs-box-meta">${foundA} de ${keys.length} prod.</div>
-        </div>
-        <div class="vs-box ${bWins && idA !== idB ? 'winner' : ''}">
-          <div class="vs-box-name">${nameB}</div>
-          <div class="vs-box-total">${fmtUsd(totalB)}</div>
-          <div class="vs-box-bs">${fmtBs(totalB)}</div>
-          <div class="vs-box-meta">${foundB} de ${keys.length} prod.</div>
-        </div>
-      </div>
-      ${diffBanner}
-      <div class="vs-table">
-        <div class="vs-row vs-row-head">
-          <div>Producto</div>
-          <div>${nameA}</div>
-          <div>${nameB}</div>
-        </div>
-        ${rows.map(r => {
-          const aBetter = r.priceA != null && (r.priceB == null || r.priceA < r.priceB);
-          const bBetter = r.priceB != null && (r.priceA == null || r.priceB < r.priceA);
-          return `
-            <div class="vs-row">
-              <div><b>${r.name}</b> <span style="color:var(--muted);">×${r.qty}</span></div>
-              <div class="${r.priceA == null ? 'vs-cell-miss' : (aBetter ? 'vs-cell-win' : '')}">${r.priceA != null ? fmtUsd(r.priceA) : 'Sin dato'}</div>
-              <div class="${r.priceB == null ? 'vs-cell-miss' : (bBetter ? 'vs-cell-win' : '')}">${r.priceB != null ? fmtUsd(r.priceB) : 'Sin dato'}</div>
-            </div>`;
-        }).join('')}
-      </div>
-    `;
+    let diffBanner = idA === idB ? `<div class="vs-diff-banner">Selecciona dos supermercados distintos.</div>` : (foundA > 0 && foundB > 0 && Math.abs(totalA - totalB) >= 0.01 ? `<div class="vs-diff-banner">Ahorras <b>${fmtUsd(Math.abs(totalA - totalB))}</b> en <b>${totalA < totalB ? escapeAttr(nameA) : escapeAttr(nameB)}</b></div>` : '');
+    out.innerHTML = `<div class="vs-summary"><div class="vs-box ${aWins && idA !== idB ? 'winner' : ''}"><div class="vs-box-name">${escapeAttr(nameA)}</div><div class="vs-box-total">${fmtUsd(totalA)}</div><div class="vs-box-bs">${fmtBs(totalA)}</div><div class="vs-box-meta">${foundA} de ${keys.length} prod.</div></div><div class="vs-box ${bWins && idA !== idB ? 'winner' : ''}"><div class="vs-box-name">${escapeAttr(nameB)}</div><div class="vs-box-total">${fmtUsd(totalB)}</div><div class="vs-box-bs">${fmtBs(totalB)}</div><div class="vs-box-meta">${foundB} de ${keys.length} prod.</div></div></div>${diffBanner}`;
   }
 
   function renderCart() {
-    const keys = Object.keys(state.cart);
-    const products = getLatestByProduct();
-    const itemsEl = document.getElementById('cartItems');
-    const compCard = document.getElementById('cartCompCard');
-    const compEl = document.getElementById('cartComparison');
-    const clearBtn = document.getElementById('btnClearCart');
-
-    if (!keys.length) {
-      compCard.classList.add('hidden');
-      document.getElementById('cartVsCard').classList.add('hidden');
-      clearBtn.classList.add('hidden');
-      itemsEl.innerHTML = `<div class="empty">
-        <div class="empty-icon-wrap">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-        </div>
-        <div class="empty-title">Tu carrito está vacío</div>
-        <div class="empty-desc">Agrega productos desde Inicio para comparar supermercados lado a lado.</div>
-        <button class="btn" style="margin-top:6px;" onclick="switchTab('search')">Buscar productos</button>
-      </div>`;
-      return;
-    }
-
-    compCard.classList.remove('hidden');
-    clearBtn.classList.remove('hidden');
-
+    const keys = Object.keys(state.cart), products = getLatestByProduct(), itemsEl = document.getElementById('cartItems'), compCard = document.getElementById('cartCompCard'), compEl = document.getElementById('cartComparison'), clearBtn = document.getElementById('btnClearCart');
+    if (!keys.length) { compCard.classList.add('hidden'); document.getElementById('cartVsCard').classList.add('hidden'); clearBtn.classList.add('hidden'); itemsEl.innerHTML = `<div class="empty"><div class="empty-title">Tu carrito está vacío</div></div>`; return; }
+    compCard.classList.remove('hidden'); clearBtn.classList.remove('hidden');
     itemsEl.innerHTML = `<div class="product-list">` + keys.map(k => {
-      const p = products.find(x => x.name.toLowerCase() === k);
-      const name = p ? p.name : k;
-      const qty = state.cart[k];
-      const best = p ? Math.min(...Object.values(p.byStore)) : 0;
-      return `<div class="product-row">
-        <div class="p-info"><div class="p-name">${name}</div><div class="p-meta">Mejor precio: ${fmtUsd(best)} c/u</div></div>
-        <div class="qty-ctrl"><button onclick="chgCart('${k.replace(/'/g,"\\'")}',-1)">−</button><b>${qty}</b><button onclick="chgCart('${k.replace(/'/g,"\\'")}',1)">+</button></div>
-      </div>`;
+      const p = products.find(x => x.name.toLowerCase() === k), qty = state.cart[k], best = p ? Math.min(...Object.values(p.byStore)) : 0;
+      return `<div class="product-row"><div class="p-info"><div class="p-name">${escapeAttr(p ? p.name : k)}</div><div class="p-meta">Mejor precio: ${fmtUsd(best)} c/u</div></div><div class="qty-ctrl"><button onclick="chgCart('${escapeJs(k)}',-1)">−</button><b>${qty}</b><button onclick="chgCart('${escapeJs(k)}',1)">+</button></div></div>`;
     }).join('') + `</div>`;
-
     renderCartVs();
-
     const storeTotals = state.stores.map(s => {
       let total = 0, found = 0;
-      keys.forEach(k => {
-        const p = products.find(x => x.name.toLowerCase() === k);
-        if (p && p.byStore[s.id] != null) { total += p.byStore[s.id] * state.cart[k]; found++; }
-      });
+      keys.forEach(k => { const p = products.find(x => x.name.toLowerCase() === k); if (p && p.byStore[s.id] != null) { total += p.byStore[s.id] * state.cart[k]; found++; } });
       return { name: s.name, total, found, missing: keys.length - found };
     }).filter(x => x.found > 0).sort((a, b) => a.missing - b.missing || a.total - b.total);
-
-    compEl.innerHTML = storeTotals.length
-      ? storeTotals.map((s, i) => `
-        <div class="product-row ${i === 0 ? 'best-deal' : ''}">
-          <div class="p-info">
-            <div class="p-name">${s.name} ${i === 0 ? '<span class="p-badge" style="background:var(--primary);color:#fff;margin-left:4px;">Mejor opción</span>' : ''}</div>
-            <div class="p-meta">${s.found} de ${keys.length} productos disponibles</div>
-          </div>
-          <div class="p-price">${fmtUsd(s.total)}<div class="p-bs">${fmtBs(s.total)}</div></div>
-        </div>`).join('')
-      : `<div class="empty"><div class="empty-desc">No hay precios suficientes para comparar todavía.</div></div>`;
+    compEl.innerHTML = storeTotals.map((s, i) => `<div class="product-row ${i === 0 ? 'best-deal' : ''}"><div class="p-info"><div class="p-name">${escapeAttr(s.name)}</div><div class="p-meta">${s.found} de ${keys.length} productos disponibles</div></div><div class="p-price">${fmtUsd(s.total)}<div class="p-bs">${fmtBs(s.total)}</div></div></div>`).join('');
   }
 
   function renderHistory() {
-    const el = document.getElementById('historyList');
-    const visible = state.prices.filter(p => (p.status || 'aprobado') === 'aprobado');
-    if (!visible.length) {
-      el.innerHTML = `<div class="empty"><div class="empty-title">Sin reportes aún</div></div>`;
-      return;
-    }
-    el.innerHTML = visible.slice(0, 40).map(p => {
-      const st = p.status || 'aprobado';
-      const stBadge = st === 'pendiente'
-        ? `<span class="p-badge" style="background:#fef3c7;color:#b45309;">En revisión</span>`
-        : `<span class="p-badge" style="background:var(--primary-soft);color:var(--primary);">Verificado</span>`;
-      return `
-        <div class="product-row">
-          <div class="p-info">
-            <div class="p-name">${p.product_name}</div>
-            <div class="p-meta">
-              <span class="p-badge">${getStoreName(p.store_id)}</span>
-              ${stBadge}
-              <span>${new Date(p.created_at).toLocaleString('es-VE')}</span>
-            </div>
-          </div>
-          <div class="p-price">${fmtUsd(p.price_usd)}<div class="p-bs">${fmtBs(p.price_usd)}</div></div>
-        </div>`;
-    }).join('');
+    const el = document.getElementById('historyList'), visible = state.prices.filter(p => (p.status || 'aprobado') === 'aprobado');
+    el.innerHTML = visible.length ? visible.slice(0, 40).map(p => `<div class="product-row"><div class="p-info"><div class="p-name">${escapeAttr(p.product_name)}</div><div class="p-meta"><span class="p-badge">${escapeAttr(getStoreName(p.store_id))}</span><span>${new Date(p.created_at).toLocaleString('es-VE')}</span></div></div><div class="p-price">${fmtUsd(p.price_usd)}<div class="p-bs">${fmtBs(p.price_usd)}</div></div></div>`).join('') : `<div class="empty"><div class="empty-title">Sin reportes aún</div></div>`;
   }
 
   function initMap() {
@@ -1408,106 +649,41 @@
     map.on('click', (e) => {
       if (!state.addingStore) return;
       if (!state.user) { toast('Inicia sesión para agregar locales'); openAuthModal(); return; }
-      document.getElementById('storeLat').value = e.latlng.lat;
-      document.getElementById('storeLng').value = e.latlng.lng;
+      document.getElementById('storeLat').value = e.latlng.lat; document.getElementById('storeLng').value = e.latlng.lng;
       document.getElementById('storeCoordsPreview').textContent = `Ubicación del mapa: ${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
-      document.getElementById('modalStore').classList.remove('hidden');
-      toggleAddStoreMode();
+      document.getElementById('modalStore').classList.remove('hidden'); toggleAddStoreMode();
     });
-    renderMapMarkers();
-    locateUser(false);
+    renderMapMarkers(); locateUser(false);
   }
 
   function locateUser(centerMap = true) {
-    if (!navigator.geolocation) {
-      if (centerMap) toast('Tu navegador no soporta GPS');
-      return;
-    }
-    const status = document.getElementById('mapStatus');
-    if (status) status.textContent = 'Buscando tu ubicación GPS...';
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude: lat, longitude: lng, accuracy } = pos.coords;
-        state.userCoords = { lat, lng };
-        if (map) {
-          if (userMarker) map.removeLayer(userMarker);
-          if (userCircle) map.removeLayer(userCircle);
-          userMarker = L.marker([lat, lng], {
-            icon: L.divIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] })
-          }).addTo(map).bindPopup('<b>Estás aquí</b>');
-          userCircle = L.circle([lat, lng], { radius: Math.min(accuracy, 200), color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.12, weight: 1 }).addTo(map);
-          if (centerMap) map.setView([lat, lng], 15);
-        }
-        if (status) status.textContent = 'Ubicación activa • GPS conectado';
-        renderAll();
-        if (centerMap) toast('Ubicación encontrada');
-      },
-      () => {
-        if (status) status.textContent = 'Activa el permiso de ubicación para verte en el mapa';
-        if (centerMap) toast('Permite el acceso a tu ubicación en el navegador');
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition((pos) => {
+      const { latitude: lat, longitude: lng, accuracy } = pos.coords; state.userCoords = { lat, lng };
+      if (map) {
+        if (userMarker) map.removeLayer(userMarker); if (userCircle) map.removeLayer(userCircle);
+        userMarker = L.marker([lat, lng], { icon: L.divIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }) }).addTo(map).bindPopup('<b>Estás aquí</b>');
+        userCircle = L.circle([lat, lng], { radius: Math.min(accuracy, 200), color: '#2563eb', fillColor: '#3b82f6', fillOpacity: 0.12, weight: 1 }).addTo(map);
+        if (centerMap) map.setView([lat, lng], 15);
+      }
+      renderAll();
+    }, () => {}, { enableHighAccuracy: true, timeout: 10000 });
   }
 
   function renderMapMarkers() {
     if (markersLayer) {
       markersLayer.clearLayers();
-      state.stores.forEach(s => {
-        let distTxt = '';
-        if (state.userCoords) {
-          const d = calcDistanceKm(state.userCoords.lat, state.userCoords.lng, s.lat, s.lng);
-          distTxt = `<br><small style="color:#2563eb;font-weight:700;">A ${fmtDist(d)} de ti</small>`;
-        }
-        const pendingTxt = (s.status === 'pendiente')
-          ? `<br><small style="color:#b45309;font-weight:700;">En revisión (solo visible para ti)</small>`
-          : '';
-        L.marker([s.lat, s.lng]).addTo(markersLayer).bindPopup(`<b>${s.name}</b><br>${s.address || 'Mérida'}${distTxt}${pendingTxt}`);
-      });
+      state.stores.forEach(s => L.marker([s.lat, s.lng]).addTo(markersLayer).bindPopup(`<b>${escapeAttr(s.name)}</b><br>${escapeAttr(s.address || 'Mérida')}`));
     }
-    const list = state.stores.map(s => {
-      const dist = state.userCoords ? calcDistanceKm(state.userCoords.lat, state.userCoords.lng, s.lat, s.lng) : null;
-      return { ...s, dist };
-    }).sort((a, b) => (a.dist ?? 9999) - (b.dist ?? 9999));
-
-    document.getElementById('storeListCard').innerHTML = list.length
-      ? list.map(s => {
-          const stBadge = (s.status === 'pendiente')
-            ? `<span class="p-badge" style="background:#fef3c7;color:#b45309;">En revisión</span>`
-            : '';
-          return `
-            <div class="product-row" style="cursor:pointer;" onclick="if(map){map.setView([${s.lat},${s.lng}],16);}">
-              <div class="p-info">
-                <div class="p-name">${s.name} ${stBadge} ${s.dist != null ? `<span class="p-dist">${fmtDist(s.dist)}</span>` : ''}</div>
-                <div class="p-meta">${s.address || 'Mérida'}</div>
-              </div>
-              <span style="font-size:0.8rem;color:var(--primary);font-weight:700;">Ver →</span>
-            </div>`;
-        }).join('')
-      : `<div class="empty"><div class="empty-desc">No hay locales aún. Pulsa <b>+</b> para añadir uno con ubicación exacta.</div></div>`;
+    const list = state.stores.map(s => ({ ...s, dist: state.userCoords ? calcDistanceKm(state.userCoords.lat, state.userCoords.lng, s.lat, s.lng) : null })).sort((a, b) => (a.dist ?? 9999) - (b.dist ?? 9999));
+    document.getElementById('storeListCard').innerHTML = list.map(s => `<div class="product-row" style="cursor:pointer;" onclick="if(map){map.setView([${s.lat},${s.lng}],16);}"><div class="p-info"><div class="p-name">${escapeAttr(s.name)} ${s.dist != null ? `<span class="p-dist">${fmtDist(s.dist)}</span>` : ''}</div><div class="p-meta">${escapeAttr(s.address || 'Mérida')}</div></div><span style="font-size:0.8rem;color:var(--primary);font-weight:700;">Ver →</span></div>`).join('');
   }
 
-  function toggleAddStoreMode() {
-    state.addingStore = !state.addingStore;
-    const btn = document.getElementById('btnAddStoreMode');
-    btn.textContent = state.addingStore ? 'Toca el mapa...' : '+ Nuevo local';
-    btn.classList.toggle('btn-outline', !state.addingStore);
-  }
-
+  function toggleAddStoreMode() { state.addingStore = !state.addingStore; const btn = document.getElementById('btnAddStoreMode'); btn.textContent = state.addingStore ? 'Toca el mapa...' : '+ Nuevo local'; }
   function renderAll() { renderSearch(); renderCart(); renderHistory(); renderMapMarkers(); updateCartBar(); }
-
-  function switchTab(tab) {
-    ['search', 'cart', 'map', 'history'].forEach(t => {
-      document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
-      document.querySelector(`.tab-btn[data-tab="${t}"]`).classList.toggle('active', t === tab);
-    });
-    if (tab === 'map') initMap();
-  }
-
+  function switchTab(tab) { ['search', 'cart', 'map', 'history'].forEach(t => { document.getElementById('view-' + t).classList.toggle('hidden', t !== tab); document.querySelector(`.tab-btn[data-tab="${t}"]`).classList.toggle('active', t === tab); }); if (tab === 'map') initMap(); }
   function openAuthModal() {
-    const logged = !!state.user;
-    const isAdmin = logged && state.isAdmin;
+    const logged = !!state.user, isAdmin = logged && state.isAdmin;
     document.getElementById('authTitle').textContent = logged ? 'Tu cuenta' : 'Iniciar sesión';
     document.getElementById('authForm').classList.toggle('hidden', logged);
     document.getElementById('authUserInfo').classList.toggle('hidden', !logged);
@@ -1516,97 +692,37 @@
     if (logged) document.getElementById('authUserInfo').textContent = 'Conectado como: ' + state.user.email;
     document.getElementById('modalAuth').classList.remove('hidden');
   }
-
-  async function doLogin() {
-    const email = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPass').value;
-    const { error } = await sb.auth.signInWithPassword({ email, password });
-    if (error) return toast('Error: ' + error.message);
-    toast('Sesión iniciada'); closeModals();
-  }
-
-  async function doSignup() {
-    const email = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPass').value;
-    const { error } = await sb.auth.signUp({ email, password });
-    if (error) return toast('Error: ' + error.message);
-    toast('Cuenta creada correctamente'); closeModals();
-  }
-
+  async function doLogin() { const { error } = await sb.auth.signInWithPassword({ email: document.getElementById('authEmail').value.trim(), password: document.getElementById('authPass').value }); if (error) return toast('Error: ' + error.message); toast('Sesión iniciada'); closeModals(); }
+  async function doSignup() { const { error } = await sb.auth.signUp({ email: document.getElementById('authEmail').value.trim(), password: document.getElementById('authPass').value }); if (error) return toast('Error: ' + error.message); toast('Cuenta creada correctamente'); closeModals(); }
   async function doLogout() { await sb.auth.signOut(); toast('Sesión cerrada'); closeModals(); }
-
-  function openPriceModal() {
-    if (!state.user) { toast('Inicia sesión para subir precios'); openAuthModal(); return; }
-    document.getElementById('modalPrice').classList.remove('hidden');
-  }
-
+  function openPriceModal() { if (!state.user) { toast('Inicia sesión para subir precios'); openAuthModal(); return; } document.getElementById('modalPrice').classList.remove('hidden'); }
   async function submitPrice() {
-    const store_id = document.getElementById('priceStore').value;
-    const product_name = document.getElementById('priceProduct').value.trim();
-    const category = document.getElementById('priceCategory').value;
-    const price_usd = parseFloat(document.getElementById('priceUsd').value);
+    const store_id = document.getElementById('priceStore').value, product_name = document.getElementById('priceProduct').value.trim(), category = document.getElementById('priceCategory').value, price_usd = parseFloat(document.getElementById('priceUsd').value);
     if (!store_id || !product_name || isNaN(price_usd)) return toast('Completa todos los campos');
-    const { error } = await sb.from('prices').insert({
-      store_id,
-      product_name,
-      category,
-      price_usd,
-      reported_by: state.user.id,
-      status: 'pendiente'
-    });
+    const { error } = await sb.from('prices').insert({ store_id, product_name, category, price_usd, reported_by: state.user.id, status: 'pendiente' });
     if (error) return toast('Error: ' + error.message);
-    document.getElementById('priceProduct').value = '';
-    document.getElementById('priceUsd').value = '';
-    toast('Reporte enviado para verificación'); closeModals();
-    await loadAllData(); renderAll();
+    document.getElementById('priceProduct').value = ''; document.getElementById('priceUsd').value = ''; toast('Reporte enviado para verificación'); closeModals(); await loadAllData(); renderAll();
   }
-
   async function submitStore() {
-    const name = document.getElementById('storeName').value.trim();
-    const address = document.getElementById('storeAddr').value.trim();
-    const lat = parseFloat(document.getElementById('storeLat').value);
-    const lng = parseFloat(document.getElementById('storeLng').value);
+    const name = document.getElementById('storeName').value.trim(), address = document.getElementById('storeAddr').value.trim(), lat = parseFloat(document.getElementById('storeLat').value), lng = parseFloat(document.getElementById('storeLng').value);
     if (!name) return toast('Escribe el nombre del local');
     if (isNaN(lat) || isNaN(lng)) return toast('Captura tu ubicación GPS o toca el mapa primero');
-    const { error } = await sb.from('stores').insert({
-      name,
-      address,
-      lat,
-      lng,
-      created_by: state.user.id,
-      status: 'pendiente'
-    });
+    const { error } = await sb.from('stores').insert({ name, address, lat, lng, created_by: state.user.id, status: 'pendiente' });
     if (error) return toast('Error: ' + error.message);
-    document.getElementById('storeName').value = '';
-    document.getElementById('storeAddr').value = '';
-    document.getElementById('storeLat').value = '';
-    document.getElementById('storeLng').value = '';
-    document.getElementById('storeCoordsPreview').textContent = 'Sin ubicación seleccionada';
-    toast('Local enviado. Lo verás localmente hasta su aprobación');
-    closeModals();
-    await loadAllData(); renderAll();
+    ['storeName', 'storeAddr', 'storeLat', 'storeLng'].forEach(id => document.getElementById(id).value = '');
+    toast('Local enviado'); closeModals(); await loadAllData(); renderAll();
   }
-
-  function openRateModal() {
-    document.getElementById('rateInput').value = state.bcvRate.toFixed(2);
-    document.getElementById('rateSourceInfo').textContent = 'Fuente actual: ' + state.rateSource;
-    document.getElementById('modalRate').classList.remove('hidden');
-  }
-
+  function openRateModal() { document.getElementById('rateInput').value = state.bcvRate.toFixed(2); document.getElementById('rateSourceInfo').textContent = 'Fuente actual: ' + state.rateSource; document.getElementById('modalRate').classList.remove('hidden'); }
   async function submitRate() {
     if (!state.user) { toast('Inicia sesión para editar la tasa'); openAuthModal(); return; }
     const val = parseFloat(document.getElementById('rateInput').value);
     if (isNaN(val) || val <= 0) return toast('Tasa inválida');
     const { error } = await sb.from('settings').update({ value: val.toFixed(2) }).eq('key', 'bcv_rate');
     if (error) return toast('Error: ' + error.message);
-    state.bcvRate = val;
-    state.rateSource = 'Manual (Supabase)';
-    toast('Tasa BCV guardada'); closeModals();
-    await loadAllData(); renderAll();
+    state.bcvRate = val; state.rateSource = 'Manual (Supabase)'; toast('Tasa BCV guardada'); closeModals(); await loadAllData(); renderAll();
   }
 
   init();
 </script>
 </body>
 </html>
-```[cite: 3]
